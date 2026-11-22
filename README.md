@@ -67,6 +67,17 @@ heavy lifting, in this order:
     note naming the trap. Validated on a pupil's error log before the full run. Judgements live in
     `data/traps/` and are merged at build time (see [`data/traps/README.md`](data/traps/README.md));
     they drive the *Haczyk* / *Rodzaj haczyka* filters and the 🪤 / ⚠️ markers, never printed.
+13. **Difficulty pass** — every question placed on one relative difficulty scale by comparative
+    judgement: Opus judges ranked sets of five questions, hardest first, by how often a strong,
+    well-prepared grade 7–8 pupil would fail to score full marks; points and text length are
+    explicitly not the criterion. Questions were anonymised (no paper, stage or year), each
+    appeared in ~8 sets across different judges (308 judges, 154 160 pairwise comparisons), and a
+    Bradley–Terry fit turns the rankings into one logit per question, zeroed on a fixed
+    150-question reference panel so values don't drift as papers are added. Split-half
+    reliability 0.95–0.98; a pilot re-judging 102 figure questions with mandatory figure viewing
+    changed nothing beyond noise. Values (plus percentiles overall and within stage) live in
+    `data/difficulty/` and are merged at build time (see
+    [`data/difficulty/README.md`](data/difficulty/README.md)); not shown in the browser yet.
 
 Humans set the conventions, reviewed the redrawn figures, spot-checked questions, and made the
 structural decisions. The full reproducible procedure is preserved in
@@ -91,6 +102,11 @@ structural decisions. The full reproducible procedure is preserved in
 - The **≈min estimates are one model's buckets**, not measurements. The relative scale is the
   reliable part; read the sums as focused working time (full papers add up to about half their
   printed sitting time) and calibrate the absolute labels on your own pupil.
+- **Difficulty is one model's relative ordering**, not a success rate or a points prediction.
+  Differences under ~0.5 logit are noise; the reference pupil knows all three stages' material,
+  so school-stage questions that need later-stage techniques come out too easy for a pupil who
+  hasn't covered them yet. Only one year of official results (Wielkopolska 2024/25) was
+  available to check it against.
 - The **original download URLs were not recorded and are lost** — see
   [`SOURCES.md`](dev/docs/SOURCES.md) for provenance and per-voivodeship re-derivation seeds.
 

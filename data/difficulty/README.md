@@ -49,7 +49,13 @@ błędu losowania 150 zadań (±0,3).
 - Uczeń odniesienia zna materiał wszystkich etapów, więc zadania wykraczające poza zakres
   swojego etapu (np. układ równań w arkuszu szkolnym) wychodzą za łatwe dla ucznia, który
   tego jeszcze nie przerabiał.
-- Sędziowie mogli nie oglądać rysunków (oceniali z treści, ścieżki do plików były podane).
+- Sędziowie mogli nie oglądać rysunków (oceniali z treści, ścieżki do plików były podane,
+  zwykle SVG). Sprawdzone pilotem 2026-11-22: 102 zadania z rysunkami (34 na etap) ocenione
+  od nowa przez 2 × 4 sędziów Opus na tych samych piątkach — A ze starym poleceniem, B z
+  obowiązkowym obejrzeniem każdego PNG (wszyscy zgłosili obejrzenie wszystkich). Zgodność
+  z v1: A r = 0,926, B r = 0,916; A z B r = 0,937; B−A średnio −0,10 (SD 0,98), bez
+  kierunku w żadnym etapie. Oglądanie rysunków nie zmienia oceny ponad szum — v1 zostaje.
+  Koszt pilota ~1,15 mln tokenów; nie wchodzi do skali.
 - Sonnet i Haiku jako sędziowie (pilot 2026-11-21, te same 196 zadań): zgodność z panelem
   Opusa r = 0,81–0,84 i 0,76–0,78 przy r = 0,91 między dwoma panelami Opusa — za słabo, by
   dzielić skalę; ich rankingi są zachowane, ale skrypt ich nie używa.

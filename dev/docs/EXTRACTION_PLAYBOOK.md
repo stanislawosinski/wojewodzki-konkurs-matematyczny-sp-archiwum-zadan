@@ -193,3 +193,8 @@ the `competition` string (gimnazjum if it contains "gimnaz", else podstawowa).
   whether it is head-solvable (`wprost` / `pomysl`) with a Polish hint → sidecars in
   `data/mental/`, merged into `mental`/`mental_hint`. Recipe + resume: `data/mental/README.md`;
   workflow: `dev/scripts/mental.workflow.mjs`.
+- **Trudność (difficulty)** — Opus judges rank anonymised sets of five questions, Bradley–Terry
+  fit zeroed on the 150-question panel → sidecars in `data/difficulty/`, merged into
+  `trud`/`trud_pct`/`trud_pct_etap`/`trud_n`. New papers: `difficulty-prepare.py` filtered to
+  them → `difficulty.workflow.mjs` → `difficulty-collect.py` → `difficulty-fit.py`. Recipe:
+  `data/difficulty/README.md` ("Jak ocenić kolejne zadania").
