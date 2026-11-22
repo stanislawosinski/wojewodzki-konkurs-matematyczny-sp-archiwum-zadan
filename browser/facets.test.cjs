@@ -8,6 +8,7 @@ const {
   allFacetCounts,
   progressStatus,
   progressDate,
+  difficultyLevel,
   encodeHash,
   decodeHash
 } = require("./facets.js");
@@ -175,5 +176,15 @@ assert.strictEqual(progressDate("d1", ["d1", "d2"], dated), "2026-09-01"); // ow
 assert.strictEqual(progressDate("d9", ["d9", "d1", "d2"], dated), "2026-09-20"); // newest duplicate
 assert.strictEqual(progressDate("d9", ["d9", "d3"], dated), ""); // note-only dup is not a mark
 assert.strictEqual(progressDate("d9", null, dated), ""); // unmarked, no cluster
+
+// --- difficultyLevel: bank quintiles of trud_pct; boundaries go up, 1.0 stays 5, unjudged = null.
+assert.strictEqual(difficultyLevel(0), 1);
+assert.strictEqual(difficultyLevel(0.199), 1);
+assert.strictEqual(difficultyLevel(0.2), 2);
+assert.strictEqual(difficultyLevel(0.5), 3);
+assert.strictEqual(difficultyLevel(0.8), 5);
+assert.strictEqual(difficultyLevel(1), 5);
+assert.strictEqual(difficultyLevel(null), null);
+assert.strictEqual(difficultyLevel(undefined), null);
 
 console.log("facets.test.cjs: all assertions passed");

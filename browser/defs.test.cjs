@@ -2,7 +2,7 @@
 
 // Run: node browser/defs.test.cjs   (exits 0 on success)
 //
-// Node harness for the pure logic in defs.js: facet values() routing (sol / weryf / czas /
+// Node harness for the pure logic in defs.js: facet values() routing (sol / weryf / czas / trud /
 // fig / powt), fmtMin and answerHtml. defs.js is a classic browser script, not a UMD
 // module, so it is loaded the way the browser loads it — facets.js then defs.js in one
 // shared scope (a vm sandbox standing in for the page's global lexical environment) — and
@@ -93,6 +93,11 @@ assert.deepStrictEqual(
 // --- czas: est_min bucket as a string value; absent → no value
 assert.deepStrictEqual(values("czas", { est_min: 5 }), ["5"]);
 assert.deepStrictEqual(values("czas", {}), []);
+
+// --- trud: bank-quintile level of trud_pct as a string value; unjudged → no value
+assert.deepStrictEqual(values("trud", { trud_pct: 0.05 }), ["1"]);
+assert.deepStrictEqual(values("trud", { trud_pct: 0.97 }), ["5"]);
+assert.deepStrictEqual(values("trud", {}), []);
 
 // --- fig: bezsvg appears only while some bitmap still lacks its SVG redraw
 assert.deepStrictEqual(values("fig", { figures: ["a.png"], figsvg: ["a.png"] }), ["z"]);

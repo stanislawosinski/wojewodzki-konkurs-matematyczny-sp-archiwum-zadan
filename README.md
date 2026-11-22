@@ -77,7 +77,8 @@ heavy lifting, in this order:
     reliability 0.95–0.98; a pilot re-judging 102 figure questions with mandatory figure viewing
     changed nothing beyond noise. Values (plus percentiles overall and within stage) live in
     `data/difficulty/` and are merged at build time (see
-    [`data/difficulty/README.md`](data/difficulty/README.md)); not shown in the browser yet.
+    [`data/difficulty/README.md`](data/difficulty/README.md)); they drive the *Trudność* filter
+    (bank quintiles), the difficulty bars on each question and the easiest/hardest-first ordering.
 
 Humans set the conventions, reviewed the redrawn figures, spot-checked questions, and made the
 structural decisions. The full reproducible procedure is preserved in

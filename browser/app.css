@@ -775,6 +775,26 @@ select {
   display: none;
 }
 
+/* "Trudność" marker: five rising bars, the first N filled; the glyph opens the details in the
+   .infotip popover. Grey like the id so it reads as metadata, not a verdict. Toggled by
+   "Trudność" (screen: hide-trud, print: print-hide-trud — see @media print). */
+.dmark {
+  color: #888;
+  cursor: pointer;
+  user-select: none;
+  vertical-align: -1px;
+}
+.dmark svg {
+  display: inline-block;
+  fill: currentColor;
+}
+.dmark .off {
+  opacity: 0.3;
+}
+.hide-trud .dmark {
+  display: none;
+}
+
 /* the "≈N min" estimate inside the header id parens, toggled by "Szacowany czas"
    (screen: hide-estmin, print: print-hide-estmin — see @media print) */
 .hide-estmin .estmin {
@@ -1295,6 +1315,18 @@ select {
 .drawrow {
   margin-top: calc(0.4rem - 1.5em);
 }
+/* "Kolejność" (Trudność sort) under the draw row */
+.sidebar .kolrow {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.kolrow select {
+  flex: 1;
+  width: auto;
+  margin-top: 0;
+  font-size: 0.8rem;
+}
 #include {
   font-family: monospace;
   font-size: 0.8rem;
@@ -1780,6 +1812,13 @@ body.hide-mental .mental-toggle {
   }
   /* the "Haczyk" marker never prints, whatever the screen toggle says */
   .tmark {
+    display: none;
+  }
+  /* the "Trudność" marker: same independent screen/print pair */
+  .hide-trud .dmark {
+    display: inline;
+  }
+  .print-hide-trud .dmark {
     display: none;
   }
   /* the "≈N min" estimate: same independent screen/print pair */
@@ -2305,6 +2344,7 @@ body.hide-mental .mental-toggle {
   html.dark #settingsClose,
   html.dark .about-close,
   html.dark .qid,
+  html.dark .dmark,
   html.dark .hash,
   html.dark .dupmark,
   html.dark .simmark,

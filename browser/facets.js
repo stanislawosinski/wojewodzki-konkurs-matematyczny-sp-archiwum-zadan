@@ -189,6 +189,12 @@
     return d;
   }
 
+  // "Trudność" level 1..5 from trud_pct (share of the bank that is easier): quintiles of the
+  // whole bank, not of the stage, so a level means the same on a mixed-stage view. Percentiles,
+  // not logits, so a refit of the scale moves at most the questions near a boundary.
+  // null = not judged (annulled / keyless), which is not "easy".
+  const difficultyLevel = pct => (pct == null ? null : Math.min(5, Math.floor(pct * 5) + 1));
+
   // URL-fragment (de)serialization. Generic: no facet knowledge, so it stays pure/testable.
   //   obj = { key: [value, ...] }  <->  "key=value&key=value2&..." (URLSearchParams-encoded)
   function encodeHash(obj) {
@@ -215,6 +221,7 @@
     allFacetCounts,
     progressStatus,
     progressDate,
+    difficultyLevel,
     encodeHash,
     decodeHash
   };

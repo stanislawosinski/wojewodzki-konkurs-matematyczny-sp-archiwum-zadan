@@ -539,6 +539,40 @@ function mentalMarkHtml(q) {
 // The 🪤/⚠️ trap marker in the question header; clicking it opens the note in the shared ⓘ
 // popover, like the 💡 hint. The note names the trap (never the result), so it is click-only, and
 // the marker is screen-only (app.css @media print) — on a printed sheet it would give it away.
+// "Trudność" marker: five rising bars, the first `level` filled (Facets.difficultyLevel). The
+// glyph opens the details in the shared .infotip popover, like the 🧠/🪤 markers. Numbers only
+// in the text (percentiles, a fixed stage name), so esc() on data-info is belt and braces.
+function difficultyMarkHtml(q) {
+  const level = Facets.difficultyLevel(q.trud_pct);
+  if (!level) {
+    return "";
+  }
+  const bars = [1, 2, 3, 4, 5]
+    .map(
+      i =>
+        `<rect x="${(i - 1) * 4}" y="${12 - 2 * i - 2}" width="3" height="${2 * i + 2}"${i > level ? ' class="off"' : ""}/>`
+    )
+    .join("");
+  const label = TRUD_LABELS[level];
+
+  // relative to whichever side is the majority ("harder than 0%" says nothing), capped at 99%
+  // because the very hardest/easiest question would otherwise read "than 100%"
+  const rel = p =>
+    p >= 0.5
+      ? `trudniejsze niż ${Math.min(99, Math.round(p * 100))}%`
+      : `łatwiejsze niż ${Math.min(99, Math.round((1 - p) * 100))}%`;
+  const info =
+    `Trudność ${level}/5 (${label.toLowerCase()}): ${rel(q.trud_pct)} zadań w archiwum` +
+    (q.trud_pct_etap == null
+      ? ""
+      : `, ${rel(q.trud_pct_etap)} zadań etapu ${STAGE_GENITIVE[q.stage] || q.stage}`) +
+    ". Ocena AI z porównań zadań parami — to kolejność trudności, nie szansa na rozwiązanie.";
+  return (
+    `<span class="dmark" title="${esc(`Trudność ${level}/5: ${label.toLowerCase()} — kliknij po szczegóły`)}" data-info="${esc(info)}">` +
+    `<svg viewBox="0 0 19 12" width="19" height="12" aria-label="Trudność ${level}/5">${bars}</svg></span>`
+  );
+}
+
 function trapMarkHtml(q) {
   if (!q.trap_sila) {
     return "";
@@ -807,6 +841,7 @@ function renderQuestion(q, seq) {
       `<span class="qid">(${q.points}p, ${q.est_min ? `<span class="estmin">≈${q.est_min} min, </span>` : ""}<span class="hash" title="kliknij, aby skopiować id">${q.hash}</span>)</span>` +
       mentalMarkHtml(q) +
       trapMarkHtml(q) +
+      difficultyMarkHtml(q) +
       dupMarkHtml(q) +
       simMarkHtml(q) +
       progMarkHtml(q) +

@@ -183,6 +183,11 @@
                     🪤 podstępny haczyk, ⚠️ typowa pułapka; kliknięcie znacznika pokazuje, na czym
                     polega. Nigdy się nie drukuje.
                   </p>
+                  <label><input type="checkbox" id="metaTrud" checked> Trudność</label>
+                  <p class="hint">
+                    słupki 1–5: jak trudne jest zadanie na tle całego archiwum (ocena AI);
+                    kliknięcie pokazuje szczegóły
+                  </p>
                 </div>
                 <div class="optgroup">
                   <label
@@ -241,6 +246,7 @@
                   <label><input type="checkbox" id="printCzas"> Szacowany czas</label>
                   <label><input type="checkbox" id="printMental"> Znacznik „w pamięci”</label>
                   <p class="hint">🧠 / 💡 przy zadaniu; sama podpowiedź nigdy się nie drukuje</p>
+                  <label><input type="checkbox" id="printTrud"> Trudność</label>
                 </div>
                 <div class="optgroup">
                   <label
@@ -328,7 +334,22 @@
             title="Ile zadań wylosować"
             aria-label="Liczba zadań do wylosowania"
           >
+          <button
+            type="button"
+            id="orderBtn"
+            title="Ułóż zadania z pola „Pokaż id” od najłatwiejszego do najtrudniejszego"
+          >
+            ⇅ Od łatwych
+          </button>
         </div>
+        <label class="kolrow"
+          >Kolejność:
+          <select id="kolSel">
+            <option value="">domyślna</option>
+            <option value="latwe">od najłatwiejszych</option>
+            <option value="trudne">od najtrudniejszych</option>
+          </select>
+        </label>
         <div id="facets"></div>
         <label
           >Szukaj:

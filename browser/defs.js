@@ -78,6 +78,19 @@ const MENTAL_TITLE = {
 // 2 is the question's typical pitfall; trap_sila 0 = paper judged, no trap, and absent = paper not
 // judged yet (regional/voivodeship so far), so "bez" never vouches for an unjudged question.
 // Values are wire format (URL hash keys "haczyk" / "htyp"). The glyph is the screen-only marker.
+// "Trudność" levels (Facets.difficultyLevel: bank quintiles). Keys are wire format (URL hash).
+const TRUD_LABELS = {
+  1: "Bardzo łatwe",
+  2: "Łatwe",
+  3: "Średnie",
+  4: "Trudne",
+  5: "Bardzo trudne"
+};
+const STAGE_GENITIVE = {
+  szkolny: "szkolnego",
+  rejonowy: "rejonowego",
+  wojewodzki: "wojewódzkiego"
+};
 const TRAP_LABELS = { 3: "Podstępny", 2: "Typowy", bez: "Bez haczyka" };
 const TRAP_GLYPH = { 3: "🪤", 2: "⚠️" };
 const TRAP_TITLE = {
@@ -163,6 +176,9 @@ const FACET_INFO = {
   },
   czas: {
     _: "Szacowany czas skupionej pracy nad zadaniem (≈1, 2, 5, 10 lub 20 minut), oceniony przez AI na podstawie rozwiązania."
+  },
+  trud: {
+    _: "Jak trudne jest zadanie na tle całego archiwum: 1 = najłatwiejsza piąta część zadań, 5 = najtrudniejsza. Ocenę wydała AI, porównując zadania parami — to kolejność trudności, nie szansa na rozwiązanie. Przy zadaniu są słupki; kliknięcie pokazuje szczegóły."
   },
   sol: {
     _: "Skąd pochodzi pokazywane rozwiązanie: z oficjalnego klucza organizatora czy od AI.",
@@ -268,6 +284,18 @@ const FACETS = [
     values: q => (q.est_min ? [String(q.est_min)] : []),
     numeric: true,
     labelFor: v => `≈${v} min`
+  },
+  {
+    key: "trud",
+    label: "Trudność",
+
+    // trud_pct: the Trudność campaign's percentile (data/difficulty/ sidecars, merged by build.mjs)
+    values: q => {
+      const l = Facets.difficultyLevel(q.trud_pct);
+      return l ? [String(l)] : [];
+    },
+    order: ["1", "2", "3", "4", "5"],
+    labelFor: v => TRUD_LABELS[v] || v
   },
   {
     key: "form",

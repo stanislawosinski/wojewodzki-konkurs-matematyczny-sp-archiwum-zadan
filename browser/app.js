@@ -118,6 +118,8 @@ function update() {
       const d = new Map(matched.map(q => [q, Facets.progressDate(q.hash, q.dup, progressMarks)]));
       matched.sort((a, b) => d.get(b).localeCompare(d.get(a)));
     }
+
+    sortByKolejnosc(matched);
     countSel = selections;
     countGate = facet.gate;
     countBase = facet.hits; // the matched-set pass doubles as the shared count base
@@ -191,6 +193,7 @@ function update() {
     ? "Oznacz wszystkie zadania z aktualnej listy jako zrobione (✓); nadane już oznaczenia ✓/✗ zostają"
     : "Dostępne tylko dla listy z „Pokaż id” — żeby nie oznaczyć przypadkiem całego zbioru";
 
+  syncOrderControls(useInc);
   clearSearch.hidden = !search.value; // the "×" inside the search box
   clearSelBar.hidden = !selectedSet.size; // "Wyczyść zaznaczenie": only with a print selection
   shownCount = matched.length;
@@ -199,6 +202,48 @@ function update() {
   lastMatched = matched;
   lastUseInc = useInc;
   setTitle();
+}
+
+// trud_pct comparator, ascending or descending; unjudged questions (no trud_pct) always sink
+const byDifficulty = desc => (a, b) => {
+  const x = a.trud_pct,
+    y = b.trud_pct;
+  if (x == null || y == null) {
+    return (x == null) - (y == null);
+  }
+  return desc ? y - x : x - y;
+};
+
+// "Kolejność" by Trudność; runs after the newest-marked order in update() and wins over it
+// (stable sort, so ties keep that order)
+function sortByKolejnosc(matched) {
+  if (kolSel.value) {
+    matched.sort(byDifficulty(kolSel.value === "trudne"));
+  }
+}
+
+// a "Pokaż id" worksheet shows its own order: "Kolejność" sorts only the facet view, and
+// "⇅ Od łatwych" only has a list to reorder in that mode
+function syncOrderControls(useInc) {
+  kolSel.disabled = useInc;
+  kolSel.title = useInc ? "Lista z „Pokaż id” ma własną kolejność — użyj „⇅ Od łatwych”" : "";
+  $("orderBtn").disabled = !useInc;
+}
+
+// "⇅ Od łatwych": rewrite the "Pokaż id" list easiest-first — the worksheet keeps its pasted
+// order, so this reorders the list itself (and the URL with it) instead of sorting the view
+function orderIdListByDifficulty() {
+  const ids = idList(inc.value).filter(h => byHash[h]);
+  if (!ids.length) {
+    return;
+  }
+  inc.value = ids
+    .map(h => byHash[h])
+    .sort(byDifficulty(false))
+    .map(q => q.hash)
+    .join(", ");
+  writeUrl(false);
+  update();
 }
 
 // The print-only key sheet mirrors the questions on the current page, in the same order
@@ -635,9 +680,9 @@ function wireQlist() {
       cb.dispatchEvent(new Event("change", { bubbles: true })); // reuse the selection handler
       return;
     }
-    // "W pamięci" / "Haczyk" marker: click the glyph for its hint or trap note, in the same
-    // popover as the facet ⓘ icons
-    const mark = e.target.closest(".mmark[data-info], .tmark");
+    // "W pamięci" / "Haczyk" / "Trudność" marker: click the glyph for its hint, trap note or
+    // difficulty details, in the same popover as the facet ⓘ icons
+    const mark = e.target.closest(".mmark[data-info], .tmark, .dmark");
     if (mark) {
       showInfotip(mark, mark.dataset.info);
       return;
@@ -913,6 +958,11 @@ function wireToolbar() {
     refilter();
   };
   $("drawBtn").onclick = drawRandom;
+  $("orderBtn").onclick = orderIdListByDifficulty;
+  kolSel.onchange = () => {
+    writeUrl(false);
+    refilter();
+  };
   $("drawN").onchange = saveSettings; // persist the count with the other device settings
   clearFacets.onclick = e => {
     e.preventDefault();
@@ -1151,6 +1201,7 @@ function wireSettings() {
     ["metaCzas", "hide-estmin"],
     ["metaMental", "hide-mental"],
     ["metaTrap", "hide-trap"],
+    ["metaTrud", "hide-trud"],
     ["printTitle", "print-hide-title"],
     ["printWoj", "print-hide-region"],
     ["printRok", "print-hide-year"],
@@ -1158,6 +1209,7 @@ function wireSettings() {
     ["printTopics", "print-hide-topics"],
     ["printCzas", "print-hide-estmin"],
     ["printMental", "print-hide-mental"],
+    ["printTrud", "print-hide-trud"],
     ["printSolAi", "print-hide-solai"]
   ]) {
     const cb = $(id),
@@ -1242,7 +1294,7 @@ function wireSettings() {
     }
     if (
       !infotip.hidden &&
-      !e.target.closest(".info-i, .mmark, .tmark") &&
+      !e.target.closest(".info-i, .mmark, .tmark, .dmark") &&
       !e.target.closest(".infotip")
     ) {
       hideInfotip();

@@ -18,6 +18,7 @@ const search = $("search"),
   clearFacets = $("clearFacets"),
   clearSearch = $("clearSearch"),
   clearSelBar = $("clearSelBar"),
+  kolSel = $("kolSel"),
   printBtn = $("printBtn"),
   printMenuBtn = $("printMenuBtn"),
   printMenu = $("printMenu"),
@@ -315,6 +316,9 @@ function serialize() {
   if (topicAnd) {
     o.tmode = ["and"]; // OR is the default and isn't stored, so old URLs load as OR
   }
+  if (kolSel.value) {
+    o.kol = [kolSel.value]; // "Kolejność" by Trudność; the default order isn't stored
+  }
   return o;
 }
 
@@ -380,6 +384,8 @@ function applyState() {
     inp.checked = selections[inp.closest(".facet").dataset.facet].has(inp.value);
   });
   restoreTopicMode(o);
+  const kol = (o.kol || [])[0];
+  kolSel.value = kol === "latwe" || kol === "trudne" ? kol : "";
   search.value = (o.q || []).join(" ");
   inc.value = (o.inc || []).join(", ");
   exc.value = (o.exc || []).join(", ");
