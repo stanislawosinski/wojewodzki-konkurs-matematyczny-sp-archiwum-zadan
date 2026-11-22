@@ -17,8 +17,8 @@ const search = $("search"),
   facetsEl = $("facets"),
   clearFacets = $("clearFacets"),
   clearSearch = $("clearSearch"),
-  clearSelBar = $("clearSelBar"),
   kolSel = $("kolSel"),
+  selAll = $("selAll"),
   printBtn = $("printBtn"),
   printMenuBtn = $("printMenuBtn"),
   printMenu = $("printMenu"),
@@ -45,6 +45,13 @@ let DATA = [],
   INDEX = {},
   universe = new Set();
 let page = 1;
+
+// Main-area view: null = the question list, else the "Statystyki" tab shown in its place
+// (statsview.js). Shareable view state — hash key "widok", values = STATS_VIEWS (wire
+// format); absent = the list, so every older URL opens the list. Reassigned by statsview.js —
+// kept let, cross-file global.
+const STATS_VIEWS = ["arkusze", "mapa", "dzialy", "postepy", "skala"];
+let statsTab = null;
 
 // Eksperymenty toggles (settings popup, localStorage-persisted). showAI: reveal the AI verification
 // (Weryfikacja facet + AI answers/key status), on by default. vectorPriority: figures default to the
@@ -319,6 +326,9 @@ function serialize() {
   if (kolSel.value) {
     o.kol = [kolSel.value]; // "Kolejność" by Trudność; the default order isn't stored
   }
+  if (statsTab) {
+    o.widok = [statsTab];
+  }
   return o;
 }
 
@@ -375,6 +385,14 @@ function restorableFacetValue(key, v) {
   return Boolean(INDEX[key]?.[v]);
 }
 
+// "Kolejność" and the main-area view from the hash; unknown values fall back to the defaults
+function restoreViewState(o) {
+  const kol = (o.kol || [])[0];
+  kolSel.value = kol === "latwe" || kol === "trudne" ? kol : "";
+  const widok = (o.widok || [])[0];
+  statsTab = STATS_VIEWS.includes(widok) ? widok : null;
+}
+
 function applyState() {
   const o = Facets.decodeHash(location.hash.slice(1));
   for (const f of FACETS) {
@@ -384,8 +402,7 @@ function applyState() {
     inp.checked = selections[inp.closest(".facet").dataset.facet].has(inp.value);
   });
   restoreTopicMode(o);
-  const kol = (o.kol || [])[0];
-  kolSel.value = kol === "latwe" || kol === "trudne" ? kol : "";
+  restoreViewState(o);
   search.value = (o.q || []).join(" ");
   inc.value = (o.inc || []).join(", ");
   exc.value = (o.exc || []).join(", ");

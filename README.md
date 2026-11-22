@@ -78,7 +78,8 @@ heavy lifting, in this order:
     changed nothing beyond noise. Values (plus percentiles overall and within stage) live in
     `data/difficulty/` and are merged at build time (see
     [`data/difficulty/README.md`](data/difficulty/README.md)); they drive the *Trudność* filter
-    (bank quintiles), the difficulty bars on each question and the easiest/hardest-first ordering.
+    (bank quintiles), the difficulty bars on each question, the easiest/hardest-first ordering and
+    the *Statystyki* view (papers by voivodeship and year, a tile map, topics, own progress).
 
 Humans set the conventions, reviewed the redrawn figures, spot-checked questions, and made the
 structural decisions. The full reproducible procedure is preserved in

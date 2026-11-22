@@ -176,6 +176,7 @@ function update() {
     "--tbh",
     `${document.querySelector(".topbar").offsetHeight}px`
   );
+
   // ⚠ next to the "Pokaż id" header whenever the regular filters hide some pasted ids;
   // the link's own label names the culprit, so no prose is needed (tooltip has the rest)
   incWarn.hidden = !incDropped;
@@ -195,13 +196,21 @@ function update() {
 
   syncOrderControls(useInc);
   clearSearch.hidden = !search.value; // the "×" inside the search box
-  clearSelBar.hidden = !selectedSet.size; // "Wyczyść zaznaczenie": only with a print selection
   shownCount = matched.length;
   shownMin = matched.reduce((s, q) => s + (q.est_min || 0), 0);
+  shownLevels = Difficulty.levelCounts(matched);
   renderSummary();
   lastMatched = matched;
   lastUseInc = useInc;
   setTitle();
+  renderStatsView(); // the Statystyki view, when it's the one showing (statsview.js)
+
+  // the list bar sticks under the topbar, so snap mode offsets by both; measured after
+  // renderStatsView, which hides the bar in the Statystyki view (→ 0)
+  document.documentElement.style.setProperty(
+    "--lbh",
+    `${document.querySelector(".listbar").offsetHeight}px`
+  );
 }
 
 // trud_pct comparator, ascending or descending; unjudged questions (no trud_pct) always sink
@@ -260,12 +269,34 @@ function buildAnswerKey() {
     : "";
 }
 
-// summary: "<n> zadanie/zadania/zadań [· ≈X min] [(<k> zaznaczone/zaznaczonych [· ≈Y min])]".
+// summary: "<n> zadanie/zadania/zadań [· ≈X min] [(<k> zaznaczone/zaznaczonych [· ≈Y min])]
+// [· łatwe a · średnie b · trudne c]".
 // The ≈min sums add est_min (the time-bucket campaign, data/time/) over the filtered set and
 // the print selection — the session-planning number. shownCount/shownMin are cached so ticking
 // a print checkbox can refresh just this line (no full re-render).
 let shownCount = 0;
 let shownMin = 0;
+let shownLevels = [0, 0, 0, 0, 0]; // Trudność levels 1..5 over the filtered set
+
+// the Trudność split of the filtered set, folded to three words (levels 1–2 / 3 / 4–5); its
+// own span so it can drop on narrow bars and with the "Trudność" display setting off
+const trudSplitHtml = () => {
+  const [l1, l2, l3, l4, l5] = shownLevels;
+  return l1 + l2 + l3 + l4 + l5
+    ? `<span class="trudsplit" title="Trudność filtrowanych zadań: łatwe = poziomy 1–2, średnie = 3, trudne = 4–5"> · łatwe ${l1 + l2} · średnie ${l3} · trudne ${l4 + l5}</span>`
+    : "";
+};
+
+// the "widoczne" box in the list bar: on when the whole page is ticked, the dash when anything
+// short of that is selected (on this page or another — unticking it clears all), disabled on
+// an empty page
+function syncSelectAll() {
+  const boxes = [...qlist.querySelectorAll(".selectbox input")];
+  selAll.checked = boxes.length > 0 && boxes.every(b => b.checked);
+  selAll.indeterminate = selectedSet.size > 0 && !selAll.checked;
+  selAll.disabled = !boxes.length;
+}
+
 const renderSummary = () => {
   const k = selectedSet.size; // content is numbers + fixed words, so innerHTML is safe here
   const selMin = k ? [...selectedSet].reduce((s, h) => s + (byHash[h]?.est_min || 0), 0) : 0;
@@ -274,7 +305,9 @@ const renderSummary = () => {
     (shownMin ? ` · ≈${fmtMin(shownMin)}` : "") +
     (k
       ? ` (<span class="selcopy" title="kliknij, aby skopiować listę id">${k} ${pluralSelected(k)}</span>${selMin ? ` · ≈${fmtMin(selMin)}` : ""})`
-      : "");
+      : "") +
+    trudSplitHtml();
+  syncSelectAll(); // every selection change ends here
 };
 
 const refilter = () => {
@@ -664,7 +697,6 @@ function wireQlist() {
     }
     const h = e.target.closest(".q").dataset.hash;
     e.target.checked ? selectedSet.add(h) : selectedSet.delete(h);
-    clearSelBar.hidden = !selectedSet.size; // keep the toolbar link + count in sync without a full re-render
     renderSummary();
     writeUrl(false);
   });
@@ -1079,15 +1111,20 @@ function wireToolbar() {
     }
     syncSnapButton();
   };
-  clearSelBar.onclick = e => {
-    // "Wyczyść zaznaczenie": clear the print selection only
-    e.preventDefault();
-    selectedSet.clear();
-    qlist.querySelectorAll(".selectbox input").forEach(b => {
-      b.checked = false;
-    });
+  // "widoczne": ticking selects every question on the current page for printing; unticking
+  // clears the WHOLE selection (other pages included) — it replaced "Wyczyść zaznaczenie"
+  selAll.onchange = () => {
+    if (!selAll.checked) {
+      selectedSet.clear();
+    }
+    for (const b of qlist.querySelectorAll(".selectbox input")) {
+      b.checked = selAll.checked;
+      if (selAll.checked) {
+        selectedSet.add(b.closest(".q").dataset.hash);
+      }
+    }
+    renderSummary();
     writeUrl(false);
-    update();
   };
 
   // click the "N zaznaczone" in the summary to copy the selected ids (", "-separated, DATA order)
@@ -1414,6 +1451,7 @@ function init(data) {
   wireToolbar();
   wireSettings(); // before applyState, so its weryf guard sees the restored showAI
   wireTitle();
+  wireStats();
 
   applyState(); // restore filters from the URL hash (empty hash => same as a bare update())
 }

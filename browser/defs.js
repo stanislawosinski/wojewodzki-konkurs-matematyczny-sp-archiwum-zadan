@@ -3,7 +3,8 @@
 
 // Static definitions + small pure helpers shared by the whole app: the facet catalog,
 // UI label maps, escaping and Polish plurals. No DOM access, no mutable state.
-// Load order (index.html): facets.js → catalog.js → defs.js → render.js → state.js → app.js;
+// Load order (index.html): facets.js → difficulty.js → catalog.js → defs.js → render.js →
+// state.js → statsview.js → app.js;
 // classic deferred scripts share the global lexical environment, so top-level bindings
 // declared here are visible to the later files.
 

@@ -50,9 +50,11 @@ http(s). That means:
 - **Classic scripts only** — no ESM (`import` fails on `file://`), no framework, no build
   step, no runtime dependencies (Biome is dev-only).
 - Scripts share the global lexical environment; the `<script defer>` order in
-  `index.html` is load-bearing: `facets → catalog → defs → render → state → app`.
+  `index.html` is load-bearing: `facets → difficulty → catalog → defs → render → state →
+  statsview → app`.
 - Pure, DOM-free logic goes in UMD modules with node tests (`facets.js` +
-  `facets.test.cjs`); everything else is plain top-level script code.
+  `facets.test.cjs`, `difficulty.js` + `difficulty.test.cjs`); everything else is plain
+  top-level script code.
 - Biome analyzes each file in isolation, so cross-file globals need the documented
   suppressions (`biome-ignore-all` headers, the `useConst` ignores in `state.js`). When
   adding a global that a *later* file reassigns, keep it `let` and say why.
@@ -102,7 +104,7 @@ Run from the repo root and make sure each passes:
 
 ```sh
 npm run check      # biome lint + format check (use check:fix to auto-fix)
-npm test           # node tests: facets.test.cjs + defs.test.cjs
+npm test           # node tests: facets, defs, difficulty
 cd browser && node build.mjs   # rebuild the data shards
 ```
 

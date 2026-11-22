@@ -21,6 +21,21 @@
   --scrollbar: hsl(var(--tint-h) calc(var(--tint-s) - 20%) 81.5%); /* scrollbar thumb (less blue) */
   --border-strong: hsl(var(--tint-h) var(--tint-s) 75%); /* input / select borders, edit outline */
   --border-strong-hover: hsl(var(--tint-h) var(--tint-s) 73%); /* button hover border */
+
+  /* "Statystyki" chart colours (validated with the dataviz palette checker): --lv1..5 the
+     Trudność levels, one blue ramp light→dark; --div-* the easier ↔ harder diverging scale
+     with a grey midpoint; --st-* the ✓ / ✗ / unmarked progress states */
+  --lv1: #86b6ef;
+  --lv2: #5598e7;
+  --lv3: #2a78d6;
+  --lv4: #1c5cab;
+  --lv5: #104281;
+  --div-lo: #2a78d6;
+  --div-mid: #f0efec;
+  --div-hi: #e34948;
+  --st-ok: #0ca30c;
+  --st-bad: #ec835a;
+  --st-none: #dcdcd8;
 }
 body {
   font-family: ui-serif, "New York", "Iowan Old Style", Georgia, "Times New Roman", serif;
@@ -159,16 +174,74 @@ h1 {
 .drawer-top {
   display: contents;
 }
-/* clear-selection link lives in the gutter, right edge on the checkbox edge (= tb-main's left);
-   absolute so showing/hiding it never shifts the pager & co. to its right */
-#clearSelBar {
+/* List bar: the question-list actions (select visible, paging, order) at the top of the list
+   column, flush under the topbar and sticky there (--tbh, measured in update()). A shade
+   lighter than the topbar so it reads as part of the list. It reaches left over the question
+   gutter (--lb-gutter), whose checkbox column the "widoczne" box lines up with. */
+.listbar {
+  --lb-gutter: 8.5rem;
+  position: sticky;
+  top: var(--tbh, 2.5rem);
+  z-index: 4;
+  background: var(--surface-panel);
+  border: 1px solid var(--line-faint);
+  border-top: none;
+  border-radius: 0 0 6px 6px;
+  margin: -2rem 0 1.2rem calc(-1 * var(--lb-gutter)); /* -2rem: the .layout top padding */
+  padding-left: var(--lb-gutter);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 0.8rem;
+  color: #555;
+  display: flex;
+  gap: 1rem;
+  padding-block: 0.3rem;
+  padding-right: 0.6rem;
+  align-items: center;
+}
+
+/* the box in the question checkbox column (.selectbox: left -(qgap+cb), a cb-wide box holding a
+   1.1rem input), its label hanging to the left of it */
+.selall {
   position: absolute;
-  right: 100%;
+  left: calc(var(--lb-gutter) - var(--qgap) - var(--cb) - 1px); /* -1px: the bar's left border */
+  top: 50%;
+  transform: translateY(-50%);
+  width: var(--cb);
+  display: flex;
+  justify-content: center;
+  cursor: pointer;
+  user-select: none;
+}
+.selall input {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0;
+  cursor: pointer;
+}
+.selall span {
+  position: absolute;
+  right: calc(100% + 0.35rem);
   top: 50%;
   transform: translateY(-50%);
   white-space: nowrap;
 }
-.topbar .pager {
+/* right end of the list bar: "Kolejność" then the print split button */
+.lb-kol {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+}
+.listbar .pageinfo {
+  white-space: nowrap;
+}
+.lb-kol select {
+  font-size: 0.8rem;
+  padding: 0.1rem 0.3rem;
+}
+
+.listbar .pager {
   background: none;
   padding: 0;
   margin: 0;
@@ -357,6 +430,269 @@ h1 {
 .about-pop::backdrop {
   background: rgba(0, 0, 0, 0.4);
 }
+/* Zadania / Statystyki switch in the topbar: two joined toggle buttons; the labels drop on
+   phones, the icons stay */
+.viewseg {
+  display: inline-flex;
+  border: 1px solid var(--border-mid);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.viewseg button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  border: none;
+  background: none;
+  font: inherit;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 0.8rem;
+  padding: 0.2rem 0.5rem;
+  color: #666;
+  cursor: pointer;
+}
+.viewseg button + button {
+  border-left: 1px solid var(--border-mid);
+}
+.viewseg button[aria-pressed="true"] {
+  background: var(--btn-hover);
+  color: #222;
+}
+@media (max-width: 600px) {
+  .viewseg .vlabel {
+    display: none;
+  }
+}
+
+/* "Statystyki" view (statsview.js): replaces the question list in the main area on screen
+   (body.stats-mode). Screen only — print keeps printing the list, which renders underneath. */
+@media screen {
+  .stats-mode #qlist,
+  .stats-mode .listbar,
+  .stats-mode .pager,
+  .stats-mode .sheet-title {
+    display: none;
+  }
+}
+@media print {
+  .stats-view {
+    display: none;
+  }
+}
+.stats-view {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif; /* sans, like the app chrome */
+  max-width: 62rem;
+}
+.stats-view h2 {
+  margin: 0 0 0.3rem;
+  font-size: 1.2rem;
+}
+.stats-view h3 {
+  margin: 0.8rem 0 0.2rem;
+  font-size: 1rem;
+}
+.st-scope,
+.st-note,
+.st-empty {
+  font-size: 0.82rem;
+  color: #666;
+  margin: 0.3rem 0 0.6rem;
+}
+.st-tabs,
+.st-seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin: 0.6rem 0;
+}
+.st-tabs button,
+.st-seg button,
+.st-back,
+.st-open {
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 0.25rem 0.7rem;
+  border: 1px solid var(--border-mid);
+  border-radius: 999px;
+  background: var(--btn);
+  color: inherit;
+  cursor: pointer;
+}
+.st-tabs button[aria-selected="true"],
+.st-seg button[aria-pressed="true"] {
+  background: var(--lv3);
+  border-color: var(--lv3);
+  color: #fff;
+}
+.st-tabs {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.6rem;
+}
+.st-open {
+  margin-top: 0.6rem;
+}
+.st-hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 1rem 0;
+}
+.st-scroll {
+  overflow-x: auto;
+}
+.st-svg {
+  display: block;
+  max-width: none;
+}
+.st-svg text {
+  font-family: inherit;
+}
+.st-axis {
+  font-size: 10.5px;
+  fill: #777;
+}
+.st-label {
+  font-size: 12px;
+  fill: currentColor;
+}
+.st-cell {
+  cursor: pointer;
+}
+.st-cell:hover,
+.st-tile:hover rect {
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+.st-cell.empty {
+  fill: none;
+  stroke: var(--border-mid);
+  stroke-dasharray: 2 2;
+  cursor: default;
+}
+.st-tile {
+  cursor: pointer;
+}
+.st-tile-code {
+  font-size: 15px;
+  font-weight: 600;
+  fill: currentColor;
+}
+.st-tile-n {
+  font-size: 11px;
+  fill: currentColor;
+  opacity: 0.75;
+}
+.st-ink-light text {
+  fill: #fff;
+}
+.st-map {
+  margin: 0.4rem 0;
+}
+.st-range select {
+  font: inherit;
+  font-size: 0.85rem;
+}
+.st-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.5rem;
+  font-size: 0.78rem;
+  color: #666;
+  margin: 0.6rem 0;
+}
+.st-ramp {
+  width: 9rem;
+  height: 0.7rem;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--div-lo), var(--div-mid), var(--div-hi));
+}
+.st-swatch {
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 3px;
+  margin-left: 0.4rem;
+}
+.st-swatch.empty {
+  border: 1px dashed var(--border-mid);
+  box-sizing: border-box;
+}
+.st-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.st-row {
+  display: grid;
+  grid-template-columns: 13rem 3rem 1fr;
+  align-items: center;
+  gap: 0.6rem;
+  font: inherit;
+  font-size: 0.85rem;
+  text-align: left;
+  color: inherit;
+  background: none;
+  border: none;
+  border-radius: 4px;
+  padding: 0.2rem 0.3rem;
+}
+button.st-row {
+  cursor: pointer;
+}
+button.st-row:hover {
+  background: var(--btn);
+}
+.st-prow {
+  grid-template-columns: 8rem 1fr 17rem;
+}
+.st-row-n {
+  color: #777;
+  font-size: 0.78rem;
+}
+.st-bar {
+  display: flex;
+  gap: 2px;
+  height: 0.9rem;
+}
+.st-bar > * {
+  min-width: 3px;
+  border: none;
+  padding: 0;
+  border-radius: 3px;
+}
+.st-bar button {
+  cursor: pointer;
+}
+.st-bar .ok {
+  background: var(--st-ok);
+}
+.st-bar .bad {
+  background: var(--st-bad);
+}
+.st-bar .none {
+  background: var(--st-none);
+}
+.st-link {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  padding: 0;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.st-bar button:hover {
+  outline: 1.5px solid currentColor;
+}
+@media (max-width: 600px) {
+  .st-row,
+  .st-prow {
+    grid-template-columns: 1fr auto;
+  }
+  .st-row .st-bar {
+    grid-column: 1 / -1;
+  }
+}
+
 /* Postęp import/eksport: a small native [popover] card, UA-centered — the same construction
    as .about-pop, sized down to one textarea. Opened by the ⇄ button in the Postęp facet header. */
 .prog-pop {
@@ -647,9 +983,6 @@ select {
   .tb-main {
     padding-left: 0;
   }
-  #clearSelBar {
-    position: static;
-  } /* flow inline when the bar wraps */
   .sidebar {
     flex-basis: auto;
     position: static;
@@ -671,6 +1004,9 @@ select {
   .content {
     margin-left: 6rem;
   }
+  .listbar {
+    margin-top: 0;
+  } /* the sidebar is stacked above here: nothing to pull up against */
 }
 /* mid widths: the left-gutter controls (checkbox, reorder ▾/▾, × remove, eye) would collide with
    the sidebar. Reserve a fixed left gutter so they always clear it; the question column shrinks to
@@ -791,7 +1127,8 @@ select {
 .dmark .off {
   opacity: 0.3;
 }
-.hide-trud .dmark {
+.hide-trud .dmark,
+.hide-trud .trudsplit {
   display: none;
 }
 
@@ -884,10 +1221,12 @@ select {
 } /* "Pokaż zadania przyrodnicze" off → its Temat leaf is hidden (selection also cleared) */
 /* left-gutter controls (screen order, left→right): × remove · ▾ up · ▾ down · checkbox · question.
    Every position derives from these gaps — tune them here. */
+.content {
+  --cb: 1.3rem; /* on .content, not .q: the list bar's "widoczne" box sits in the same column */
+  --qgap: 2.7rem;
+}
 .q {
   --gbtn: 1.1rem; /* gutter-button width; NOT the :root --btn colour token */
-  --cb: 1.3rem;
-  --qgap: 2.7rem;
   --grp: 0.4rem;
   --pair: 0.15rem;
   --scratch-half: 11.5cm;
@@ -1315,18 +1654,6 @@ select {
 .drawrow {
   margin-top: calc(0.4rem - 1.5em);
 }
-/* "Kolejność" (Trudność sort) under the draw row */
-.sidebar .kolrow {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-}
-.kolrow select {
-  flex: 1;
-  width: auto;
-  margin-top: 0;
-  font-size: 0.8rem;
-}
 #include {
   font-family: monospace;
   font-size: 0.8rem;
@@ -1730,9 +2057,10 @@ body.hide-mental .mental-toggle {
   .sidebar {
     display: none;
   } /* 1. hide UI */
-  .topbar {
+  .topbar,
+  .listbar {
     display: none;
-  } /* hide the toolbar */
+  } /* hide the toolbars */
   h1 {
     display: none;
   } /* drop stray h1s; the .sheet-title header is governed separately below */
@@ -1972,7 +2300,6 @@ body.hide-mental .mental-toggle {
   .mental-toggle,
   .svgtoggle,
   .figsize,
-  #clearSelBar,
   .splitbtn,
   .tb-sep,
   .settings-pop section + section {
@@ -2034,10 +2361,14 @@ body.hide-mental .mental-toggle {
     gap: 1.1rem;
   }
 
-  /* the full-word pager buttons overflow a phone-width topbar and would force a second row;
-     hiding them keeps the bar at one row (--tbh) — the bottom pager still pages */
-  .topbar .pager {
+  .selall,
+  .trudsplit,
+  .lb-kol-t {
     display: none;
+  } /* no print selection on phones; the summary and the list bar keep one line each */
+  .listbar {
+    --lb-gutter: 0.6rem; /* no question gutter on phones */
+    margin-top: -1rem; /* the phone .layout top padding */
   }
 
   /* filter drawer: the sidebar becomes a fixed slide-in overlay over the question list */
@@ -2227,14 +2558,14 @@ body.hide-mental .mental-toggle {
 
     /* + the .q top margin: snapping aligns the card's border box, which would otherwise
        tuck the margin under the bar and leave the question header touching it */
-    scroll-padding-top: calc(var(--tbh) + 1.6rem);
+    scroll-padding-top: calc(var(--tbh) + var(--lbh, 0px) + 1.6rem);
   }
   html.snap .q {
     scroll-snap-align: start;
     box-sizing: border-box;
-    min-height: calc(100vh - var(--tbh) - 1.6rem);
+    min-height: calc(100vh - var(--tbh) - var(--lbh, 0px) - 1.6rem);
     /* biome-ignore lint/suspicious/noDuplicateProperties: deliberate vh→dvh fallback — dvh tracks the collapsing mobile URL bar where supported */
-    min-height: calc(100dvh - var(--tbh) - 1.6rem);
+    min-height: calc(100dvh - var(--tbh) - var(--lbh, 0px) - 1.6rem);
   }
   html.snap .content > .pager {
     scroll-snap-align: end;
@@ -2263,6 +2594,17 @@ body.hide-mental .mental-toggle {
     --scrollbar: hsl(var(--tint-h) 8% 33%);
     --border-strong: hsl(var(--tint-h) 12% 40%);
     --border-strong-hover: hsl(var(--tint-h) 12% 47%);
+
+    /* dark mode's own steps of the same ramps: the levels brighten with difficulty here */
+    --lv1: #184f95;
+    --lv2: #256abf;
+    --lv3: #3987e5;
+    --lv4: #6da7ec;
+    --lv5: #b7d3f6;
+    --div-lo: #3987e5;
+    --div-mid: #383835;
+    --div-hi: #e66767;
+    --st-none: #4a4a46;
   }
   html.dark body {
     background: hsl(var(--tint-h) 16% 11%);
@@ -2298,7 +2640,8 @@ body.hide-mental .mental-toggle {
     color: hsl(var(--tint-h) 11% 72%);
   }
   html.dark .topbar,
-  html.dark .topbar .pager,
+  html.dark .listbar,
+  html.dark .listbar .pager,
   html.dark .topbar #setsummary,
   html.dark .pager,
   html.dark .qmeta .tag,
@@ -2345,6 +2688,7 @@ body.hide-mental .mental-toggle {
   html.dark .about-close,
   html.dark .qid,
   html.dark .dmark,
+  html.dark .viewseg button,
   html.dark .hash,
   html.dark .dupmark,
   html.dark .simmark,
@@ -2354,6 +2698,9 @@ body.hide-mental .mental-toggle {
   html.dark .info-i,
   html.dark .topic-view-toggle {
     color: hsl(var(--tint-h) 9% 52%);
+  }
+  html.dark .viewseg button[aria-pressed="true"] {
+    color: hsl(var(--tint-h) 14% 95%);
   }
 
   /* hover states brighten the muted glyphs/links back up */
@@ -2441,6 +2788,10 @@ body.hide-mental .mental-toggle {
   /* .about-pop hard-codes #333/#444 body ink (dark on dark = invisible); lift to the body text */
   html.dark .about-pop,
   html.dark .prog-pop,
+  html.dark .st-scope,
+  html.dark .st-note,
+  html.dark .st-empty,
+  html.dark .st-legend,
   html.dark .about-body p,
   html.dark .about-body li,
   html.dark .about-xlink button {

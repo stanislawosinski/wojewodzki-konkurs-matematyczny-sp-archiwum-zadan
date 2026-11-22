@@ -33,10 +33,12 @@
     addEventListener("error", splashFail);
     </script>
     <script defer src="facets.js" onerror="splashFail()"></script>
+    <script defer src="difficulty.js" onerror="splashFail()"></script>
     <script defer src="catalog.js" onerror="splashFail()"></script>
     <script defer src="defs.js" onerror="splashFail()"></script>
     <script defer src="render.js" onerror="splashFail()"></script>
     <script defer src="state.js" onerror="splashFail()"></script>
+    <script defer src="statsview.js" onerror="splashFail()"></script>
     <script defer src="app.js" onerror="splashFail()"></script>
   </head>
   <body>
@@ -86,6 +88,30 @@
             />
           </svg>
         </button>
+        <!-- Zadania / Statystyki: what the main area shows (statsTab, hash key "widok") -->
+        <span class="viewseg">
+          <button type="button" id="viewList" aria-pressed="true" title="Lista zadań">
+            <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+              <rect x="1.5" y="2.5" width="13" height="2" rx="1" fill="currentColor" />
+              <rect x="1.5" y="7" width="13" height="2" rx="1" fill="currentColor" />
+              <rect x="1.5" y="11.5" width="13" height="2" rx="1" fill="currentColor" />
+            </svg>
+            <span class="vlabel">Zadania</span>
+          </button>
+          <button
+            type="button"
+            id="viewStats"
+            aria-pressed="false"
+            title="Statystyki: trudność zadań i arkuszy"
+          >
+            <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+              <rect x="1.5" y="9" width="3" height="5.5" rx="1" fill="currentColor" />
+              <rect x="6.5" y="5" width="3" height="9.5" rx="1" fill="currentColor" />
+              <rect x="11.5" y="1.5" width="3" height="13" rx="1" fill="currentColor" />
+            </svg>
+            <span class="vlabel">Statystyki</span>
+          </button>
+        </span>
         <span class="tb-sep" aria-hidden="true"></span>
         <a
           id="repoLink"
@@ -104,40 +130,8 @@
         </a>
       </div>
       <div class="tb-main">
-        <button type="button" class="clearbtn" id="clearSelBar" hidden>Wyczyść zaznaczenie</button>
-        <nav class="pager" hidden>
-          <button type="button" class="prev" title="Poprzednia" aria-label="Poprzednia">‹</button>
-          <span class="pageinfo"></span>
-          <button type="button" class="next" title="Następna" aria-label="Następna">›</button>
-        </nav>
         <span id="setsummary">Wczytywanie…</span>
         <span class="tb-right">
-          <span class="splitbtn">
-            <button type="button" id="printBtn" title="Drukuj zadania (bez klucza odpowiedzi)">
-              🖨 Drukuj
-            </button>
-            <button
-              type="button"
-              id="printMenuBtn"
-              aria-haspopup="menu"
-              aria-expanded="false"
-              aria-label="Więcej opcji wydruku"
-              title="Więcej opcji wydruku"
-            >
-              ▾
-            </button>
-            <div id="printMenu" role="menu" hidden>
-              <button type="button" role="menuitem" id="printKeyBtn">
-                🖨 Drukuj z odpowiedziami
-                <span class="hint">klucz na ostatniej stronie</span>
-              </button>
-              <button type="button" role="menuitem" id="printOnlyKeyBtn">
-                🖨 Drukuj sam klucz
-                <span class="hint">dodruk odpowiedzi</span>
-              </button>
-            </div>
-          </span>
-          <span class="tb-sep" aria-hidden="true"></span>
           <button
             type="button"
             id="snapBtn"
@@ -342,14 +336,6 @@
             ⇅ Od łatwych
           </button>
         </div>
-        <label class="kolrow"
-          >Kolejność:
-          <select id="kolSel">
-            <option value="">domyślna</option>
-            <option value="latwe">od najłatwiejszych</option>
-            <option value="trudne">od najtrudniejszych</option>
-          </select>
-        </label>
         <div id="facets"></div>
         <label
           >Szukaj:
@@ -369,10 +355,60 @@
         <label>Pomiń id: <input type="text" id="exclude" placeholder="id, id, …"></label>
       </aside>
       <main class="content">
+        <!-- List bar: the actions that apply to the question list only (select the visible
+             questions, paging, order), sticky under the topbar at the top of the list column.
+             Hidden in the Statystyki view and in print. -->
+        <div class="listbar">
+          <label
+            class="selall"
+            title="Zaznacz do wydruku wszystkie zadania na tej stronie; odznaczenie czyści całe zaznaczenie"
+            ><span>widoczne</span><input type="checkbox" id="selAll"></label
+          >
+          <nav class="pager" hidden>
+            <button type="button" class="prev" title="Poprzednia" aria-label="Poprzednia">‹</button>
+            <span class="pageinfo"></span>
+            <button type="button" class="next" title="Następna" aria-label="Następna">›</button>
+          </nav>
+          <label class="lb-kol" title="Kolejność zadań na liście"
+            ><span class="lb-kol-t">Kolejność:</span>
+            <select id="kolSel">
+              <option value="">domyślna</option>
+              <option value="latwe">od najłatwiejszych</option>
+              <option value="trudne">od najtrudniejszych</option>
+            </select>
+          </label>
+          <span class="splitbtn">
+            <button type="button" id="printBtn" title="Drukuj zadania (bez klucza odpowiedzi)">
+              🖨 Drukuj
+            </button>
+            <button
+              type="button"
+              id="printMenuBtn"
+              aria-haspopup="menu"
+              aria-expanded="false"
+              aria-label="Więcej opcji wydruku"
+              title="Więcej opcji wydruku"
+            >
+              ▾
+            </button>
+            <div id="printMenu" role="menu" hidden>
+              <button type="button" role="menuitem" id="printKeyBtn">
+                🖨 Drukuj z odpowiedziami
+                <span class="hint">klucz na ostatniej stronie</span>
+              </button>
+              <button type="button" role="menuitem" id="printOnlyKeyBtn">
+                🖨 Drukuj sam klucz
+                <span class="hint">dodruk odpowiedzi</span>
+              </button>
+            </div>
+          </span>
+        </div>
         <!-- biome-ignore lint/a11y/noNoninteractiveTabindex: the title is click/keyboard-editable (contentEditable on activation) -->
         <h1 class="sheet-title" id="sheetTitle" title="Kliknij, aby zmienić tytuł" tabindex="0">
           Wszystkie zadania
         </h1>
+        <!-- the Statystyki view (statsview.js), shown instead of the list when statsTab is set -->
+        <section id="statsView" class="stats-view" aria-labelledby="statsTitle" hidden></section>
         <div id="qlist"></div>
         <section id="answerkey"></section>
         <nav class="pager" hidden>
