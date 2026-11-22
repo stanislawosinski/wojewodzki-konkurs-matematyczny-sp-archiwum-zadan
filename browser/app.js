@@ -269,8 +269,8 @@ function buildAnswerKey() {
     : "";
 }
 
-// summary: "<n> zadanie/zadania/zadań [· ≈X min] [(<k> zaznaczone/zaznaczonych [· ≈Y min])]
-// [· łatwe a · średnie b · trudne c]".
+// summary (topbar): "<n> zadanie/zadania/zadań [· ≈X min] [· łatwe a · średnie b · trudne c]";
+// the print selection's "<k> zaznaczone/zaznaczonych [· ≈Y min]" goes to the list bar (#selsummary).
 // The ≈min sums add est_min (the time-bucket campaign, data/time/) over the filtered set and
 // the print selection — the session-planning number. shownCount/shownMin are cached so ticking
 // a print checkbox can refresh just this line (no full re-render).
@@ -303,10 +303,10 @@ const renderSummary = () => {
   setsummary.innerHTML =
     `${shownCount} ${pluralQuestions(shownCount)}` +
     (shownMin ? ` · ≈${fmtMin(shownMin)}` : "") +
-    (k
-      ? ` (<span class="selcopy" title="kliknij, aby skopiować listę id">${k} ${pluralSelected(k)}</span>${selMin ? ` · ≈${fmtMin(selMin)}` : ""})`
-      : "") +
     trudSplitHtml();
+  selsummary.innerHTML = k
+    ? `<span class="selcopy" title="kliknij, aby skopiować listę id">${k} ${pluralSelected(k)}</span>${selMin ? ` · ≈${fmtMin(selMin)}` : ""}`
+    : "";
   syncSelectAll(); // every selection change ends here
 };
 
@@ -1127,8 +1127,8 @@ function wireToolbar() {
     writeUrl(false);
   };
 
-  // click the "N zaznaczone" in the summary to copy the selected ids (", "-separated, DATA order)
-  setsummary.addEventListener("click", e => {
+  // click the "N zaznaczone" in the list bar to copy the selected ids (", "-separated, DATA order)
+  selsummary.addEventListener("click", e => {
     const sc = e.target.closest(".selcopy");
     if (sc) {
       copyText(selectedHashes().join(", "));
