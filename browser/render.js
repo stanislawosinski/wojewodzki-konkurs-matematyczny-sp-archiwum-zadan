@@ -542,6 +542,27 @@ function mentalMarkHtml(q) {
 // "Trudność" marker: five rising bars, the first `level` filled (Facets.difficultyLevel). The
 // glyph opens the details in the shared .infotip popover, like the 🧠/🪤 markers. Numbers only
 // in the text (percentiles, a fixed stage name), so esc() on data-info is belt and braces.
+// a multi-part task judged part by part: its level is the mean of its 1-point parts, so say
+// so and name the hardest part and the level of getting the whole task flawless
+function partsInfo(q) {
+  const parts = q.trud_czesci;
+  if (!parts?.length) {
+    return "";
+  }
+  const lv = p => Facets.difficultyLevel(p);
+  let hardest = 0;
+  parts.forEach((c, i) => {
+    if (c.pct > parts[hardest].pct) {
+      hardest = i;
+    }
+  });
+  return (
+    `Zadanie ocenione po częściach (${parts.length} × 1 pkt): poziom to średnia części; ` +
+    `najtrudniejsza część ${hardest + 1}: ${lv(parts[hardest].pct)}/5, ` +
+    `całość bez żadnego błędu: ${lv(q.trud_cale.pct)}/5. `
+  );
+}
+
 function difficultyMarkHtml(q) {
   const level = Facets.difficultyLevel(q.trud_pct);
   if (!level) {
@@ -566,7 +587,9 @@ function difficultyMarkHtml(q) {
     (q.trud_pct_etap == null
       ? ""
       : `, ${rel(q.trud_pct_etap)} zadań etapu ${STAGE_GENITIVE[q.stage] || q.stage}`) +
-    ". Ocena AI z porównań zadań parami — to kolejność trudności, nie szansa na rozwiązanie.";
+    ". " +
+    partsInfo(q) +
+    "Ocena AI z porównań zadań parami — to kolejność trudności, nie szansa na rozwiązanie.";
   return (
     `<span class="dmark" title="${esc(`Trudność ${level}/5: ${label.toLowerCase()} — kliknij po szczegóły`)}" data-info="${esc(info)}">` +
     `<svg viewBox="0 0 19 12" width="19" height="12" aria-label="Trudność ${level}/5">${bars}</svg></span>`

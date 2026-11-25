@@ -5,103 +5,209 @@
 // Zadania / Statystyki switch in the topbar; hash key "widok", see statsTab in state.js).
 // Trudność aggregated over the CURRENT view (lastMatched — the sidebar filters, the search, or
 // a "Pokaż id" worksheet), re-rendered by update() on every filter change. It has no filters
-// of its own: the sidebar stays live next to it, and clicking a tile / row / bar narrows the
+// of its own: the sidebar stays live next to it, and clicking a map region / row / bar narrows the
 // sidebar filters (a pushed history entry, so Back returns) while staying here. Colours and
-// ranks are measured against the whole bank, so narrowing never repaints a paper. The numbers
+// ranks are measured against the whole bank, so a filter that only drops whole papers (woj,
+// year, etap) never repaints the rest; one that drops some of a paper's questions (topic,
+// difficulty, type…) does, as the paper's mean is then taken over what is left. The numbers
 // come from difficulty.js (pure, node-tested); this file only draws them, as hand-made SVG or
 // flex bars — the app has no runtime dependencies.
 
 const statsBody = $("statsView");
 const STAGE_NAMES = { szkolny: "szkolny", rejonowy: "rejonowy", wojewodzki: "wojewódzki" };
+
+// [hash value, label, icon]: the icons are inline SVG paths in a 16×16 box, the same idiom as
+// the Zadania / Statystyki switch in index.html
 const STATS_TABS = [
-  ["arkusze", "Arkusze"],
-  ["mapa", "Mapa"],
-  ["dzialy", "Działy"],
-  ["postepy", "Moje postępy"],
-  ["skala", "Jak czytać"]
+  [
+    "arkusze",
+    "Arkusze",
+    '<path fill="currentColor" d="M1.5 2h3.5v3.5h-3.5zM6.25 2h3.5v3.5h-3.5zM11 2h3.5v3.5h-3.5zM1.5 6.25h3.5v3.5h-3.5zM6.25 6.25h3.5v3.5h-3.5zM11 6.25h3.5v3.5h-3.5zM1.5 10.5h3.5v3.5h-3.5zM6.25 10.5h3.5v3.5h-3.5zM11 10.5h3.5v3.5h-3.5z"/>'
+  ],
+  [
+    "mapa",
+    "Mapa",
+    '<path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" d="M1.5 3.5 5.5 2l5 2 4-1.5v10l-4 1.5-5-2-4 1.5zM5.5 2v10M10.5 4v10"/>'
+  ],
+  [
+    "dzialy",
+    "Działy",
+    '<rect x="1.5" y="2" width="13" height="3" rx="1" fill="currentColor"/><rect x="1.5" y="6.5" width="9.5" height="3" rx="1" fill="currentColor"/><rect x="1.5" y="11" width="6" height="3" rx="1" fill="currentColor"/>'
+  ],
+  [
+    "postepy",
+    "Moje postępy",
+    '<circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m5 8.2 2 2 4-4.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>'
+  ]
 ];
 
-// tile-map layout: [column, row, official two-letter code], roughly where each voivodeship
-// sits on the map — a 4×4 grid needs no border geometry and keeps every tile the same size
-const WOJ_TILES = {
-  zachodniopomorskie: [0, 0, "ZP"],
-  pomorskie: [1, 0, "PM"],
-  "warminsko-mazurskie": [2, 0, "WN"],
-  podlaskie: [3, 0, "PD"],
-  lubuskie: [0, 1, "LB"],
-  wielkopolskie: [1, 1, "WP"],
-  "kujawsko-pomorskie": [2, 1, "KP"],
-  mazowieckie: [3, 1, "MZ"],
-  dolnoslaskie: [0, 2, "DS"],
-  lodzkie: [1, 2, "LD"],
-  swietokrzyskie: [2, 2, "SK"],
-  lubelskie: [3, 2, "LU"],
-  opolskie: [0, 3, "OP"],
-  slaskie: [1, 3, "SL"],
-  malopolskie: [2, 3, "MA"],
-  podkarpackie: [3, 3, "PK"]
+// official two-letter voivodeship codes, the labels on the Mapa tab (outlines: polska.js)
+const WOJ_CODES = {
+  zachodniopomorskie: "ZP",
+  pomorskie: "PM",
+  "warminsko-mazurskie": "WN",
+  podlaskie: "PD",
+  lubuskie: "LB",
+  wielkopolskie: "WP",
+  "kujawsko-pomorskie": "KP",
+  mazowieckie: "MZ",
+  dolnoslaskie: "DS",
+  lodzkie: "LD",
+  swietokrzyskie: "SK",
+  lubelskie: "LU",
+  opolskie: "OP",
+  slaskie: "SL",
+  malopolskie: "MA",
+  podkarpackie: "PK"
 };
 
-// in-memory detail state (stage, opened cell, map years): survives switching to the list and
+// in-memory detail state (stage per tab, opened cell, map years): survives switching to the list and
 // back within a session, not a reload; the tab itself is statsTab (URL)
-const statsUi = { stage: null, cell: null, from: null, to: null };
+const statsUi = { stage: null, mapStage: null, cell: null, from: null, to: null };
 
-// papers over the whole bank: the fixed yardstick for every colour and "harder than X%"
+// papers over the whole bank: the fixed yardstick for "harder than X% of papers"
 let bankPapersCache = null;
 const bankPapers = () => {
   bankPapersCache ||= Difficulty.papers(DATA);
   return bankPapersCache;
 };
 
+// logit -> share of the bank's questions that are easier: the one scale every colour uses
+let bankScaleCache = null;
+const bankScale = w => {
+  bankScaleCache ||= Difficulty.questionScale(DATA);
+  return bankScaleCache(w);
+};
+
 const shortYear = y => y.replace(/^\d\d(\d\d)\/\d\d(\d\d)$/, "$1/$2"); // 2009/2010 → 09/10
 const pct = x => `${Math.round(x * 100)}%`;
 
-// diverging fill for a position t in -1..1 (easier ↔ harder), mixed in CSS so the light and
-// dark themes each use their own poles and neutral midpoint (see the --div-* tokens)
-const divFill = t =>
-  `fill:color-mix(in oklch, var(${t < 0 ? "--div-lo" : "--div-hi"}) ${Math.round(Math.abs(t) * 100)}%, var(--div-mid))`;
-
-const levelSummary = levels =>
-  levels
-    .map((n, i) => (n ? `${n} ${TRUD_LABELS[i + 1].toLowerCase()}` : ""))
-    .filter(Boolean)
-    .join(", ");
-
-// stages present among the view's judged papers, in STAGES order; keeps the chosen one if
-// it is still there, else the current etap filter, else the one with the most papers
-function pickStage(ps) {
-  const present = STAGES.filter(s => ps.some(p => p.stage === s && p.w != null));
-  if (!present.includes(statsUi.stage)) {
-    const count = s => ps.filter(p => p.stage === s).length;
-    statsUi.stage = [...present].sort((a, b) => count(b) - count(a))[0] || null;
-  }
-  return present;
+// One colour rule for every view: a mean logit gets the colour of a question with that logit.
+// p = bankScale(logit), the question percentile; the level colours --lv1..5 sit at the middle
+// of their quintiles (10, 30, … 90%) and p in between is mixed from the two nearest, so a
+// paper as hard as an average "trudne" question is exactly --lv4, in either theme.
+function levelFill(p) {
+  const x = Math.max(0, Math.min(4, (p - 0.1) / 0.2));
+  const i = Math.min(3, Math.floor(x));
+  return `fill:color-mix(in oklch, var(--lv${i + 2}) ${Math.round((x - i) * 100)}%, var(--lv${i + 1}))`;
 }
 
-function stageTabsHtml(present) {
-  return `<div class="st-seg" role="group" aria-label="Etap">${present
+// the colour in words: "średnio tak trudny jak zadanie z poziomu „trudne”"
+const levelWords = (w, adj = "trudny") =>
+  `średnio tak ${adj} jak zadanie z poziomu „${TRUD_LABELS[Facets.difficultyLevel(bankScale(w))].toLowerCase()}”`;
+
+// the paper's questions per level, one swatch line each, hardest first
+const levelListHtml = levels =>
+  `<ul class="st-levels">${levels
+    .map((n, i) =>
+      n
+        ? `<li><span class="st-swatch" style="background:var(--lv${i + 1})" aria-hidden="true"></span>${n} ${TRUD_LABELS[i + 1].toLowerCase()}</li>`
+        : ""
+    )
+    .reverse()
+    .join("")}</ul>`;
+
+// stages present among the view's judged papers, in STAGES order: the switch offers only
+// what the etap filter lets through
+const stagesIn = ps => STAGES.filter(s => ps.some(p => p.stage === s && p.w != null));
+
+// keep the tab's chosen stage while the filters still offer it; else fall back to `dflt`
+function pickStage(key, options, dflt) {
+  if (!options.includes(statsUi[key])) {
+    statsUi[key] = dflt;
+  }
+  return statsUi[key];
+}
+
+// the stage switch of one tab; stages are never mixed in one colour
+const stageTabsHtml = (key, options) =>
+  `<div class="viewseg st-seg" role="group" aria-label="Etap">${options
     .map(
       s =>
-        `<button type="button" data-stage="${s}"${s === statsUi.stage ? ' aria-pressed="true"' : ""}>${STAGE_NAMES[s]}</button>`
+        `<button type="button" data-stage="${s}" data-key="${key}"${s === statsUi[key] ? ' aria-pressed="true"' : ""}>${STAGE_NAMES[s]}</button>`
     )
     .join("")}</div>`;
+
+const legendHtml = (lo, hi, extra = "") =>
+  `<div class="st-legend"><span>${lo}</span><span class="st-ramp" aria-hidden="true"></span><span>${hi}</span>` +
+  `<span class="st-swatch empty" aria-hidden="true"></span><span>brak arkusza w archiwum</span>${extra}</div>`;
+
+// The colour scale stood upright beside a chart: easy at the bottom, hard at the top, ticked
+// (unlabelled) at the level boundaries — every 20th percentile of the bank's questions — with
+// the level names between them, then the chart's other marks as [swatch html, label] pairs.
+function scaleLegendHtml(items, info) {
+  const ticks = [0, 20, 40, 60, 80, 100]
+    .map(p => `<span class="st-vtick" style="bottom:${p}%"></span>`)
+    .join("");
+  const names = [1, 2, 3, 4, 5]
+    .map(
+      l =>
+        `<span class="st-vname" style="bottom:${l * 20 - 10}%">${TRUD_LABELS[l].toLowerCase()}</span>`
+    )
+    .join("");
+  const rest = items
+    .map(([swatch, label]) => `<span aria-hidden="true">${swatch}</span><span>${label}</span>`)
+    .join("");
+  return (
+    `<div class="st-vlegend"><div class="st-vhead">trudność${infoIcon(info)}</div>` +
+    `<div class="st-vscale"><span class="st-vramp" aria-hidden="true"></span>${ticks}${names}</div>` +
+    `<div class="st-vitems">${rest}</div></div>`
+  );
 }
 
-const legendHtml = (lo, hi) =>
-  `<div class="st-legend"><span>${lo}</span><span class="st-ramp" aria-hidden="true"></span><span>${hi}</span>` +
-  '<span class="st-swatch empty" aria-hidden="true"></span><span>brak arkusza w archiwum</span></div>';
+// --- Arkusze: voivodeship × year grid for one stage; a hovered cell's profile shows below --
+// the same choice as plain radio buttons, for the Arkusze side column; the click delegate
+// sees the input's data-stage (a click on the label is forwarded to its input)
+const stageRadiosHtml = (key, options) =>
+  `<fieldset class="st-radios"><legend>Etap</legend>${options
+    .map(
+      s =>
+        `<label><input type="radio" name="st-${key}" data-stage="${s}" data-key="${key}"${s === statsUi[key] ? " checked" : ""}> ${STAGE_NAMES[s]}</label>`
+    )
+    .join("")}</fieldset>`;
 
-// --- Arkusze: voivodeship × year grid for one stage; a cell opens the paper profile ---------
+// the default stage of a tab: the one with the most papers in the view
+const busiestStage = (ps, stages) => {
+  const count = s => ps.filter(p => p.stage === s).length;
+  return [...stages].sort((a, b) => count(b) - count(a))[0];
+};
+
 function gridHtml(ps) {
-  const present = pickStage(ps);
-  if (!statsUi.stage) {
+  const stages = stagesIn(ps);
+  if (!stages.length) {
     return '<p class="st-empty">Brak ocenionych zadań w tym widoku.</p>';
   }
-  const g = Difficulty.grid(ps, statsUi.stage, bankPapers());
+  const stage = pickStage("stage", stages, stages[0]); // szkolny first, when the filters let it through
+  return `<div class="st-gridrow">${stageRadiosHtml("stage", stages)}${gridSvg(ps, stage)}${scaleLegendHtml(
+    [
+      ['<span class="st-swatch empty"></span>', "brak arkusza w archiwum"],
+      [
+        '<svg class="st-swatch" viewBox="0 0 12 12"><circle class="st-max" cx="6" cy="6" r="3.5"/></svg>',
+        "najtrudniejszy rok"
+      ]
+    ],
+    "Kolor arkusza to średnia trudność jego zadań ważona punktami, w tej samej skali co poziomy trudności zadań: arkusz w kolorze „trudne” jest średnio tak trudny jak zadanie z poziomu „trudne”. Podziałka to percentyl wśród wszystkich zadań archiwum. Linia w wierszu: im wyżej punkt, tym trudniejszy arkusz."
+  )}</div>${profilePanelHtml(ps)}`;
+}
+
+function gridSvg(ps, stage) {
+  const g = Difficulty.grid(ps, stage, bankPapers());
   const LW = 150,
     CW = 34,
-    CH = 22,
+    CH = 26, // row pitch: a 24px cell + 2px gap
     HEAD = 24;
+
+  // the trend line's vertical scale, the same for every row so slopes compare across
+  // voivodeships: the stage's papers in the bank from the 5th to the 95th percentile (the
+  // full range would flatten every line to fit a few outliers, which sit on the edge)
+  const bankWs = bankPapers()
+    .filter(p => p.stage === stage && p.w != null)
+    .map(p => p.w)
+    .sort((x, y) => x - y);
+  const lo = bankWs[Math.floor(bankWs.length * 0.05)],
+    span = bankWs[Math.floor(bankWs.length * 0.95)] - lo || 1;
+  const yIn = (top, w) =>
+    top + TREND_PAD + (1 - Math.max(0, Math.min(1, (w - lo) / span))) * (CH - 2 - 2 * TREND_PAD);
   const w = LW + g.years.length * CW,
     h = HEAD + g.wojs.length * CH;
   const head = g.years
@@ -110,9 +216,25 @@ function gridHtml(ps) {
         `<text class="st-axis" x="${LW + i * CW + CW / 2 - 1}" y="15" text-anchor="middle">${esc(shortYear(y))}</text>`
     )
     .join("");
+  const cellW = list => list.reduce((s, p) => s + p.w, 0) / list.length;
   const rows = g.wojs
     .map((woj, r) => {
       const y = HEAD + r * CH;
+
+      // the hardest paper in the row gets a dot; a row with a single paper has nothing to compare
+      const present = g.years.filter(yr => g.cells.has(`${woj}|${yr}`));
+      const hardest =
+        present.length > 1
+          ? present.reduce((a, b) =>
+              cellW(g.cells.get(`${woj}|${b}`)) > cellW(g.cells.get(`${woj}|${a}`)) ? b : a
+            )
+          : null;
+      const points = present.map(yr => ({
+        c: g.years.indexOf(yr),
+        x: LW + g.years.indexOf(yr) * CW + (CW - 2) / 2,
+        y: yIn(y, cellW(g.cells.get(`${woj}|${yr}`))),
+        top: yr === hardest
+      }));
       const cells = g.years
         .map((yr, c) => {
           const x = LW + c * CW;
@@ -120,86 +242,167 @@ function gridHtml(ps) {
           if (!list) {
             return `<rect class="st-cell empty" x="${x}" y="${y}" width="${CW - 2}" height="${CH - 2}" rx="3"/>`;
           }
-          const wm = list.reduce((s, p) => s + p.w, 0) / list.length;
-          const tip = list
-            .map(
-              p =>
-                `${p.woj} ${p.year}${list.length > 1 ? ` (${p.school})` : ""}: ${p.qs.length} zadań, trudniejszy niż ${pct(g.rank(p.w))} arkuszy etapu ${STAGE_GENITIVE[p.stage]} w archiwum`
-            )
-            .join("\n");
-          return `<rect class="st-cell" data-cell="${esc(`${woj}|${yr}`)}" x="${x}" y="${y}" width="${CW - 2}" height="${CH - 2}" rx="3" style="${divFill(g.t(wm))}"><title>${esc(`${tip}\nkliknij, aby zobaczyć profil arkusza`)}</title></rect>`;
+          const wm = cellW(list);
+          return `<rect class="st-cell${statsUi.cell === `${stage}|${woj}|${yr}` ? " cur" : ""}" data-cell="${esc(`${stage}|${woj}|${yr}`)}" x="${x}" y="${y}" width="${CW - 2}" height="${CH - 2}" rx="3" style="${levelFill(bankScale(wm))}"/>`; // no <title>: the profile under the grid follows the hover
         })
         .join("");
-      return `<text class="st-label" x="${LW - 8}" y="${y + CH / 2 + 3}" text-anchor="end">${esc(woj)}</text>${cells}`;
+      return `<text class="st-label" x="${LW - 8}" y="${y + CH / 2 + 3}" text-anchor="end">${esc(woj)}</text>${cells}${trendSvg(points)}`;
     })
     .join("");
-  return (
-    stageTabsHtml(present) +
-    '<p class="st-note">Kolor arkusza: średnia trudność jego zadań ważona punktami, na tle wszystkich arkuszy tego etapu w archiwum — zawężanie filtrów nie zmienia kolorów. Kliknij komórkę, aby zobaczyć profil arkusza.</p>' +
-    `<div class="st-scroll"><svg class="st-svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="Trudność arkuszy: województwa i lata">${head}${rows}</svg></div>` +
-    legendHtml("łatwiejszy", "trudniejszy")
-  );
+  return `<div class="st-scroll st-gridwrap" style="--lw:${LW}px"><svg class="st-svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(`Trudność arkuszy etapu ${STAGE_GENITIVE[stage]}: województwa i lata`)}">${head}${rows}</svg></div>`;
+}
+
+const TREND_PAD = 5; // px between a cell's edge and the highest / lowest trend point
+
+// One row's difficulty over the years, drawn over its cells: points at the cell centres,
+// solid between consecutive years, dashed across years without a paper; the row's hardest
+// paper is the big dot. A halo in the surface colour keeps the line visible on any fill.
+function trendSvg(points) {
+  let solid = "",
+    dashed = "";
+  points.forEach((pt, i) => {
+    if (i) {
+      const prev = points[i - 1];
+      const seg = `M${prev.x} ${prev.y.toFixed(1)}L${pt.x} ${pt.y.toFixed(1)}`;
+      if (pt.c - prev.c > 1) {
+        dashed += seg;
+      } else {
+        solid += seg;
+      }
+    }
+  });
+  const lines = [
+    [solid, ""],
+    [dashed, " st-gap"]
+  ]
+    .filter(([d]) => d)
+    .map(([d, cls]) => `<path class="st-halo" d="${d}"/><path class="st-trend${cls}" d="${d}"/>`)
+    .join("");
+  const dots = points
+    .map(
+      pt =>
+        `<circle class="${pt.top ? "st-max" : "st-pt"}" cx="${pt.x}" cy="${pt.y.toFixed(1)}" r="${pt.top ? 3.5 : 2}"/>`
+    )
+    .join("");
+  return `<g class="st-trendg">${lines}${dots}</g>`;
 }
 
 // --- profile of the paper(s) behind one grid cell -------------------------------------------
-function profileHtml(ps) {
-  const [woj, year] = statsUi.cell.split("|");
-  const list = ps.filter(
-    p => p.woj === woj && p.year === year && p.stage === statsUi.stage && p.w != null
-  );
+function profileHtml(ps, cell) {
+  const [stage, woj, year] = cell.split("|");
+  const list = ps.filter(p => p.woj === woj && p.year === year && p.stage === stage && p.w != null);
   const bankWs = bankPapers()
-    .filter(p => p.stage === statsUi.stage && p.w != null)
+    .filter(p => p.stage === stage && p.w != null)
     .map(p => p.w);
-  const back = '<button type="button" class="st-back" data-act="back">← wróć do tabeli</button>';
-  return (
-    back +
-    list
-      .map(p => {
-        const viewNote =
-          p.qs.length < bankPapers().find(b => b.key === p.key).qs.length
-            ? `<p class="st-note">Widok zawiera ${p.qs.length} zadań tego arkusza — profil i ocena dotyczą tylko ich.</p>`
-            : "";
-        return (
-          `<h3>${esc(p.woj)} · ${esc(p.year)} · etap ${esc(STAGE_NAMES[p.stage])}${p.school === "gimnazjum" ? " · gimnazjum" : ""}</h3>` +
-          `<p>${p.qs.length} zadań, ${p.points} pkt · trudniejszy niż ${pct(Difficulty.rankAmong(p.w, bankWs))} arkuszy etapu ${esc(STAGE_GENITIVE[p.stage])} w archiwum</p>` +
-          `<p class="st-note">${esc(levelSummary(p.levels))}</p>` +
-          viewNote +
-          paperBarsHtml(p) +
-          `<button type="button" class="st-open" data-open="${esc(p.key)}">Pokaż ten arkusz</button>`
-        );
-      })
-      .join('<hr class="st-hr">')
-  );
+  return list
+    .map(p => {
+      const viewNote =
+        p.qs.length < bankPapers().find(b => b.key === p.key).qs.length
+          ? `<p>Widok zawiera ${p.qs.length} zadań tego arkusza — profil i ocena dotyczą tylko ich.</p>`
+          : "";
+
+      // header, rank under it, then the bars with the level list beside them
+      return (
+        `<h3>${esc(p.woj)} · ${esc(p.year)} · etap ${esc(STAGE_NAMES[p.stage])}${p.school === "gimnazjum" ? " · gimnazjum" : ""}<span class="st-sub"> · ${p.qs.length} ${pluralQuestions(p.qs.length)}, ${p.points} pkt</span></h3>` +
+        `<p class="st-rank">Trudniejszy niż ${pct(Difficulty.rankAmong(p.w, bankWs))} arkuszy etapu ${esc(STAGE_GENITIVE[p.stage])} w archiwum</p>` +
+        `<div class="st-paper">${paperBarsHtml(p)}<div class="st-facts">` +
+        levelListHtml(p.levels) +
+        viewNote +
+        `<button type="button" class="st-open" data-open="${esc(p.key)}">Pokaż ten arkusz</button>` +
+        "</div></div>"
+      );
+    })
+    .join('<hr class="st-hr">');
 }
 
-// one bar per question in paper order: height = trud_pct, colour = level
+// The panel under the grid: the profile of the hovered (or clicked, on touch) cell. It keeps
+// the last one when the pointer leaves the grid, so its "Pokaż ten arkusz" stays reachable.
+const profilePanelHtml = ps =>
+  `<div class="st-profile" id="stProfile">${
+    statsUi.cell
+      ? profileHtml(ps, statsUi.cell)
+      : '<p class="st-empty">Najedź na komórkę tabeli, aby zobaczyć profil arkusza.</p>'
+  }</div>`;
+
+// hover: the profile follows the pointer after a short pause, so sweeping across the grid
+// doesn't redraw the panel for every cell passed on the way
+const HOVER_MS = 150;
+let hoverTimer = 0;
+function onCellHover(e) {
+  const t = e.target.closest("[data-cell]");
+  clearTimeout(hoverTimer);
+  if (!t || t.dataset.cell === statsUi.cell) {
+    return;
+  }
+  hoverTimer = setTimeout(() => showProfile(t.dataset.cell), HOVER_MS);
+}
+function showProfile(cell) {
+  statsUi.cell = cell;
+  $("stProfile").outerHTML = profilePanelHtml(statsPapers);
+  for (const r of statsBody.querySelectorAll(".st-cell.cur")) {
+    r.classList.remove("cur");
+  }
+  statsBody.querySelector(`[data-cell="${CSS.escape(cell)}"]`)?.classList.add("cur");
+}
+
+// one bar per question in paper order: height = trud_pct, colour = level; a task judged part
+// by part gets a wider slot with one thin bar per part, so a 22-clue crossword reads as 22 easy
+// points rather than one hard question. The gridlines sit on the level boundaries (fifths of
+// the bank), so a bar's height reads as its percentile without hovering.
 function paperBarsHtml(p) {
   const BW = 24,
+    PW = 7,
     H = 110,
-    w = p.qs.length * BW + 4;
-  const bars = p.qs
-    .map((q, i) => {
-      const x = 2 + i * BW;
-      const label = `<text class="st-axis" x="${x + (BW - 4) / 2}" y="${H + 14}" text-anchor="middle">${esc(String(q.number))}</text>`;
-      const l = Facets.difficultyLevel(q.trud_pct);
-      if (!l) {
-        return `<rect class="st-cell empty" x="${x}" y="${H - 6}" width="${BW - 4}" height="6" rx="2"><title>Zad. ${esc(String(q.number))}: bez oceny</title></rect>${label}`;
-      }
-      const bh = Math.max(3, q.trud_pct * H);
-      return `<rect x="${x}" y="${H - bh}" width="${BW - 4}" height="${bh}" rx="3" style="fill:var(--lv${l})"><title>${esc(`Zad. ${q.number} (${q.points} pkt): ${TRUD_LABELS[l].toLowerCase()}, trudniejsze niż ${pct(q.trud_pct)} zadań w archiwum`)}</title></rect>${label}`;
+    TOP = 6,
+    AX = 34;
+  const base = TOP + H;
+  const bar = (x, w, qp, tip) => {
+    const l = Facets.difficultyLevel(qp);
+    const bh = Math.max(3, qp * H);
+    return `<rect x="${x}" y="${base - bh}" width="${w}" height="${bh}" rx="${w > 6 ? 3 : 1.5}" style="fill:var(--lv${l})"><title>${esc(`${tip}: ${TRUD_LABELS[l].toLowerCase()}, trudniejsze niż ${pct(qp)} zadań w archiwum`)}</title></rect>`;
+  };
+  const grid = [0.2, 0.4, 0.6, 0.8, 1]
+    .map(f => {
+      const y = base - f * H;
+      return `<line class="st-grid" x1="${AX}" x2="100%" y1="${y}" y2="${y}"/><text class="st-axis" x="${AX - 6}" y="${y + 3.5}" text-anchor="end">${pct(f)}</text>`;
     })
     .join("");
-  return `<div class="st-scroll"><svg class="st-svg" width="${w}" height="${H + 20}" viewBox="0 0 ${w} ${H + 20}" role="img" aria-label="Trudność kolejnych zadań arkusza">${bars}</svg></div>`;
+  let x = AX + 2;
+  const bars = p.qs
+    .map(q => {
+      const parts = q.trud_czesci || [];
+      const sw = parts.length ? Math.max(BW, parts.length * PW + 4) : BW;
+      const x0 = x;
+      x += sw;
+      const label = `<text class="st-axis" x="${x0 + (sw - 4) / 2}" y="${base + 14}" text-anchor="middle">${esc(String(q.number))}</text>`;
+      if (!Facets.difficultyLevel(q.trud_pct)) {
+        return `<rect class="st-cell empty" x="${x0}" y="${base - 6}" width="${sw - 4}" height="6" rx="2"><title>Zad. ${esc(String(q.number))}: bez oceny</title></rect>${label}`;
+      }
+      if (parts.length) {
+        return (
+          parts
+            .map((c, i) =>
+              bar(x0 + i * PW, PW - 2, c.pct, `Zad. ${q.number}, część ${i + 1} (1 pkt)`)
+            )
+            .join("") + label
+        );
+      }
+      return bar(x0, BW - 4, q.trud_pct, `Zad. ${q.number} (${q.points} pkt)`) + label;
+    })
+    .join("");
+  const w = x + 2;
+  return `<div class="st-scroll"><svg class="st-svg" width="${w}" height="${base + 20}" viewBox="0 0 ${w} ${base + 20}" role="img" aria-label="Trudność kolejnych zadań arkusza">${grid}${bars}</svg></div>`;
 }
 
-// --- Mapa: per-voivodeship mean paper difficulty over a year range --------------------------
+// --- Mapa: per-voivodeship difficulty on one stage over a year range ------------------------
 function mapHtml(ps) {
-  const present = pickStage(ps);
-  if (!statsUi.stage) {
+  const stages = stagesIn(ps);
+  if (!stages.length) {
     return '<p class="st-empty">Brak ocenionych zadań w tym widoku.</p>';
   }
+  const stage = pickStage("mapStage", stages, busiestStage(ps, stages));
   const years = [
-    ...new Set(ps.filter(p => p.stage === statsUi.stage && p.w != null).map(p => p.year))
+    ...new Set(ps.filter(p => p.stage === stage && p.w != null).map(p => p.year))
   ].sort();
 
   // default window 2019/20 onwards: from then on (almost) every voivodeship is in the bank
@@ -212,34 +415,38 @@ function mapHtml(ps) {
   const opts = sel =>
     years.map(y => `<option${y === sel ? " selected" : ""}>${esc(y)}</option>`).join("");
   const rows = new Map(
-    Difficulty.byWoj(ps, statsUi.stage, statsUi.from, statsUi.to, bankPapers()).map(r => [r.woj, r])
+    Difficulty.byWoj(ps, stage, statsUi.from, statsUi.to, bankPapers()).map(r => [r.woj, r])
   );
-  const TW = 92,
-    TH = 60,
-    G = 6;
-  const tiles = Object.entries(WOJ_TILES)
-    .map(([woj, [c, r, code]]) => {
-      const x = c * (TW + G),
-        y = r * (TH + G),
-        row = rows.get(woj);
-      const label = `<text class="st-tile-code" x="${x + TW / 2}" y="${y + 27}" text-anchor="middle">${code}</text><text class="st-tile-n" x="${x + TW / 2}" y="${y + 45}" text-anchor="middle">${row ? `${row.n} ark.` : "brak"}</text>`;
-      if (!row) {
-        return `<rect class="st-cell empty" x="${x}" y="${y}" width="${TW}" height="${TH}" rx="6"><title>${esc(woj)}: brak arkuszy w tym zakresie</title></rect>${label}`;
-      }
-      // strongly coloured tiles need light ink to stay readable
-      const ink = Math.abs(row.t) > 0.55 ? " st-ink-light" : "";
-      return `<g class="st-tile${ink}" data-woj="${esc(woj)}"><rect x="${x}" y="${y}" width="${TW}" height="${TH}" rx="6" style="${divFill(row.t)}"/>${label}<title>${esc(`${woj}: ${row.place}. najtrudniejsze z ${Object.keys(WOJ_TILES).length} w archiwum w tych latach (${row.n} arkuszy w widoku)\nkliknij, aby pokazać zadania z tego województwa`)}</title></g>`;
-    })
-    .join("");
-  const W = 4 * TW + 3 * G,
-    H = 4 * TH + 3 * G;
   return (
-    stageTabsHtml(present) +
+    stageTabsHtml("mapStage", stages) +
     `<div class="st-range">Lata: <select data-range="from" aria-label="Od roku">${opts(statsUi.from)}</select> – <select data-range="to" aria-label="Do roku">${opts(statsUi.to)}</select></div>` +
-    '<p class="st-note">Średnia trudność arkuszy województwa na tle wszystkich województw w archiwum w tym samym zakresie lat. Porównuj te same lata: archiwum obejmuje 2 województwa w 2009/10, a 15–16 dopiero od 2019/20. Kliknij województwo, aby zawęzić do niego filtry.</p>' +
-    `<svg class="st-svg st-map" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Trudność arkuszy według województw">${tiles}</svg>` +
-    legendHtml("łatwiejsze", "trudniejsze")
+    mapSvg(rows) +
+    legendHtml("łatwe", "trudne") +
+    `<p class="st-note">Kolor województwa: średnia trudność wszystkich jego zadań z tego etapu w wybranych latach, ważona punktami, w tej samej skali co poziomy trudności zadań i kolory arkuszy. Miejsce na tle innych województw pokazuje podpowiedź. Porównuj te same lata: archiwum obejmuje 2 województwa w 2009/10, a 15–16 dopiero od 2019/20. Kliknij województwo, aby zawęzić do niego filtry.</p>`
   );
+}
+
+// the voivodeship outlines (polska.js) coloured by byWoj rows; labels drawn last, on top
+function mapSvg(rows) {
+  const shapes = [],
+    labels = [];
+  for (const [woj, [d, lx, ly]] of Object.entries(POLSKA.woj)) {
+    const row = rows.get(woj);
+    const code = WOJ_CODES[woj];
+
+    // the outer levels are the strongest colours in either theme: flip the label ink there
+    const p = row && bankScale(row.w);
+    const ink = row && (p < 0.2 || p >= 0.8) ? " st-ink-light" : "";
+    labels.push(
+      `<g class="st-woj-label${ink}"><text class="st-tile-code" x="${lx}" y="${ly}" text-anchor="middle">${code}</text><text class="st-tile-n" x="${lx}" y="${ly + 12}" text-anchor="middle">${row ? `${row.n} ark.` : "brak"}</text></g>`
+    );
+    shapes.push(
+      row
+        ? `<path class="st-woj" data-woj="${esc(woj)}" d="${d}" style="${levelFill(p)}"><title>${esc(`${woj}: ${row.n} ark. w widoku, ${levelWords(row.w, "trudne")}\n${row.place}. najtrudniejsze z ${row.of} województw w archiwum w tych latach\nkliknij, aby pokazać zadania z tego województwa`)}</title></path>`
+        : `<path class="st-woj empty" d="${d}"><title>${esc(woj)}: brak arkuszy w tym zakresie</title></path>`
+    );
+  }
+  return `<svg class="st-svg st-map" width="${POLSKA.w}" height="${POLSKA.h}" viewBox="-2 -2 ${POLSKA.w + 4} ${POLSKA.h + 4}" role="img" aria-label="Trudność arkuszy według województw">${shapes.join("")}${labels.join("")}</svg>`;
 }
 
 // --- Działy: level distribution per catalog category, hardest first -------------------------
@@ -316,10 +523,15 @@ function progressHtml(qs) {
 const SCALE_HTML = `
 <p><b>Skąd się bierze trudność.</b> Każde zadanie z archiwum AI (Claude Opus) porównało z innymi:
 sędziowie dostawali piątki zadań bez informacji o arkuszu, etapie i roku i układali je od
-najtrudniejszego. Z ponad 150 tysięcy takich porównań powstała jedna wspólna skala.</p>
+najtrudniejszego. Z blisko 200 tysięcy takich porównań powstała jedna wspólna skala.</p>
 <p><b>Kryterium.</b> Jak często silny, dobrze przygotowany uczeń klas 7–8 nie zdobędzie za zadanie
 kompletu punktów — przez brak pomysłu, pułapkę w rachunku, haczyk czy wymóg uzasadnienia. Liczba
 punktów zadania nie była kryterium.</p>
+<p><b>Zadania wieloczęściowe.</b> Gdy każdy punkt zadania to osobna część (zdania prawda/fałsz,
+hasła krzyżówki, luki do uzupełnienia), każdą część oceniono osobno, a poziom zadania to średnia
+części — inaczej 20 łatwych haseł krzyżówki dawałoby „bardzo trudne” zadanie tylko dlatego, że
+łatwo pomylić się choć raz. Szczegóły (najtrudniejsza część, ocena całości) są w opisie znacznika
+trudności, a w profilu arkusza każda część ma własny słupek.</p>
 <p><b>Poziomy 1–5</b> to piąte części całego archiwum: „bardzo trudne” to najtrudniejsze 20% zadań.
 Dlatego w całym archiwum każdego poziomu jest tyle samo.</p>
 <p><b>Czego to nie mówi.</b> To kolejność trudności, nie szansa na rozwiązanie ani przewidywany wynik.
@@ -340,25 +552,34 @@ function renderStatsView() {
   if (!statsTab) {
     return;
   }
+
+  // "skala" was a tab before "Jak czytać" became a popover; old links land on Arkusze with
+  // the popover open (the hash value stays valid, see STATS_VIEWS)
+  if (statsTab === "skala") {
+    statsTab = "arkusze";
+    writeUrl(false);
+    $("scalePop").showPopover();
+  }
   const qs = lastMatched;
   const ps = Difficulty.papers(qs);
+  statsPapers = ps;
   const tabs = STATS_TABS.map(
-    ([k, label]) =>
-      `<button type="button" role="tab" data-tab="${k}" aria-selected="${k === statsTab}">${label}</button>`
+    ([k, label, icon]) =>
+      `<button type="button" role="tab" data-tab="${k}" aria-selected="${k === statsTab}" title="${label}"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">${icon}</svg><span class="vlabel">${label}</span></button>`
   ).join("");
   const views = {
-    arkusze: () => (statsUi.cell ? profileHtml(ps) : gridHtml(ps)),
+    arkusze: () => gridHtml(ps),
     mapa: () => mapHtml(ps),
     dzialy: () => topicsHtml(qs),
-    postepy: () => progressHtml(qs),
-    skala: () => SCALE_HTML
+    postepy: () => progressHtml(qs)
   };
   statsBody.innerHTML =
-    '<h2 id="statsTitle">Trudność zadań</h2>' +
-    `<p class="st-scope">Liczone dla ${qs.length} ${pluralQuestions(qs.length)} z bieżących filtrów. ` +
-    `<button type="button" class="st-link" data-act="list">Pokaż te zadania</button></p>` +
-    `<div class="st-tabs" role="tablist">${tabs}</div><div class="st-view">${views[statsTab]()}</div>`;
+    `<div class="st-head"><h2 id="statsTitle">Trudność zadań <button type="button" class="info-i st-help" popovertarget="scalePop" title="Jak czytać trudność" aria-label="Jak czytać trudność">ⓘ</button></h2><div class="viewseg st-tabs" role="tablist">${tabs}</div></div>` +
+    `<div class="st-view">${views[statsTab]()}</div>`;
 }
+
+// the papers of the current render, for the hover panel (which redraws without a full render)
+let statsPapers = [];
 
 // switch the main area: null = the list, else a stats tab (a pushed history entry)
 function setView(tab) {
@@ -402,8 +623,13 @@ function statsNarrow(patch) {
 
 // one delegate for every control inside the stats view
 function onStatsClick(e) {
+  const icon = e.target.closest(".info-i[data-info]");
+  if (icon) {
+    showInfotip(icon, icon.dataset.info);
+    return;
+  }
   const t = e.target.closest(
-    "[data-tab], [data-stage], [data-cell], [data-act], [data-open], .st-tile, [data-cat], [data-post]"
+    "[data-tab], [data-stage], [data-cell], [data-act], [data-open], [data-woj], [data-cat], [data-post]"
   );
   if (!t) {
     return;
@@ -412,14 +638,14 @@ function onStatsClick(e) {
     statsTab = t.dataset.tab;
     statsUi.cell = null;
     writeUrl(false); // tabs within the view replace, like the other non-filter state
-  } else if (t.dataset.act === "list") {
-    return setView(null);
   } else if (t.dataset.stage) {
-    statsUi.stage = t.dataset.stage;
+    statsUi[t.dataset.key] = t.dataset.stage;
+    if (t.dataset.key === "stage") {
+      statsUi.cell = null; // a profile from another stage under this grid would mislead
+    }
   } else if (t.dataset.cell) {
-    statsUi.cell = t.dataset.cell;
-  } else if (t.dataset.act === "back") {
-    statsUi.cell = null;
+    clearTimeout(hoverTimer);
+    return showProfile(t.dataset.cell);
   } else if (t.dataset.open) {
     return openPaper(t.dataset.open);
   } else if (t.dataset.woj) {
@@ -436,7 +662,9 @@ function onStatsClick(e) {
 function wireStats() {
   $("viewList").onclick = () => statsTab && setView(null);
   $("viewStats").onclick = () => statsTab || setView("arkusze");
+  $("scaleBody").innerHTML = SCALE_HTML;
   statsBody.addEventListener("click", onStatsClick);
+  statsBody.addEventListener("mouseover", onCellHover);
   statsBody.addEventListener("change", e => {
     const r = e.target.dataset.range;
     if (r) {

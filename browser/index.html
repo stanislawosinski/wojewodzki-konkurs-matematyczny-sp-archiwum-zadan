@@ -38,6 +38,7 @@
     <script defer src="defs.js" onerror="splashFail()"></script>
     <script defer src="render.js" onerror="splashFail()"></script>
     <script defer src="state.js" onerror="splashFail()"></script>
+    <script defer src="polska.js" onerror="splashFail()"></script>
     <script defer src="statsview.js" onerror="splashFail()"></script>
     <script defer src="app.js" onerror="splashFail()"></script>
   </head>
@@ -107,7 +108,7 @@
       </div>
       <div class="tb-main">
         <!-- Zadania / Statystyki: what the main area shows (statsTab, hash key "widok") -->
-        <span class="viewseg">
+        <span class="viewseg viewtabs">
           <button type="button" id="viewList" aria-pressed="true" title="Lista zadań">
             <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
               <rect x="1.5" y="2.5" width="13" height="2" rx="1" fill="currentColor" />
@@ -574,6 +575,24 @@
     </div>
     <!-- "O tym serwisie": native [popover], centered by the UA. Light-dismiss + Escape are
          built in, so no JS. Static trusted HTML (no data interpolation → no esc()). -->
+    <!-- "Jak czytać trudność" (the Statystyki view): same popover pattern as #aboutPop; the
+         body comes from SCALE_HTML in statsview.js -->
+    <div id="scalePop" popover class="about-pop">
+      <button
+        type="button"
+        class="about-close"
+        popovertarget="scalePop"
+        popovertargetaction="hide"
+        aria-label="Zamknij"
+        title="Zamknij"
+      >
+        ×
+      </button>
+      <div class="about-body">
+        <h2>Jak czytać trudność</h2>
+        <div id="scaleBody"></div>
+      </div>
+    </div>
     <div id="aboutPop" popover class="about-pop">
       <button
         type="button"

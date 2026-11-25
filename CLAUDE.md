@@ -51,7 +51,7 @@ http(s). That means:
   step, no runtime dependencies (Biome is dev-only).
 - Scripts share the global lexical environment; the `<script defer>` order in
   `index.html` is load-bearing: `facets → difficulty → catalog → defs → render → state →
-  statsview → app`.
+  polska → statsview → app`.
 - Pure, DOM-free logic goes in UMD modules with node tests (`facets.js` +
   `facets.test.cjs`, `difficulty.js` + `difficulty.test.cjs`); everything else is plain
   top-level script code.

@@ -269,7 +269,7 @@ function buildAnswerKey() {
     : "";
 }
 
-// summary (topbar): "<n> zadanie/zadania/zadań [· ≈X min] [· łatwe a · średnie b · trudne c]";
+// summary (topbar): "<n> zadanie/zadania/zadań [· ≈X min] [· a łatwe · b średnie · c trudne]";
 // the print selection's "<k> zaznaczone/zaznaczonych [· ≈Y min]" goes to the list bar (#selsummary).
 // The ≈min sums add est_min (the time-bucket campaign, data/time/) over the filtered set and
 // the print selection — the session-planning number. shownCount/shownMin are cached so ticking
@@ -282,8 +282,11 @@ let shownLevels = [0, 0, 0, 0, 0]; // Trudność levels 1..5 over the filtered s
 // own span so it can drop on narrow bars and with the "Trudność" display setting off
 const trudSplitHtml = () => {
   const [l1, l2, l3, l4, l5] = shownLevels;
+
+  // the adjective agrees with the count like "zaznaczone": 1–4 łatwe, 5 łatwych, 22 łatwe…
+  const n = (k, few, many) => `${k} ${k === 1 || isPolishFew(k) ? few : many}`;
   return l1 + l2 + l3 + l4 + l5
-    ? `<span class="trudsplit" title="Trudność filtrowanych zadań: łatwe = poziomy 1–2, średnie = 3, trudne = 4–5"> · łatwe ${l1 + l2} · średnie ${l3} · trudne ${l4 + l5}</span>`
+    ? `<span class="trudsplit" title="Trudność filtrowanych zadań: łatwe = poziomy 1–2, średnie = 3, trudne = 4–5"> · ${n(l1 + l2, "łatwe", "łatwych")} · ${n(l3, "średnie", "średnich")} · ${n(l4 + l5, "trudne", "trudnych")}</span>`
     : "";
 };
 

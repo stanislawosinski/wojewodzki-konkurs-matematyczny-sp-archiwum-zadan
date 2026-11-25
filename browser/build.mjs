@@ -115,9 +115,10 @@ try {
   /* no time sidecars yet */
 }
 // data/difficulty/<data file>.json: the "Trudność" comparative-judgement sidecars,
-// {id: {logit, pct, pct_etap, n}} for the questions judged so far (see data/difficulty/README.md;
-// written by dev/scripts/difficulty-fit.py — panel.json and rankings/ are its inputs, not
-// sidecars). Merged here into `trud`, `trud_pct`, `trud_pct_etap`, `trud_n`.
+// {id: {logit, pct, pct_etap, n[, cale, czesci]}} for the questions judged so far (see
+// data/difficulty/README.md; written by dev/scripts/difficulty-fit.py — panel.json and rankings/
+// are its inputs, not sidecars). Merged here into `trud`, `trud_pct`, `trud_pct_etap`, `trud_n`
+// and, for tasks judged part by part, `trud_cale`, `trud_czesci`.
 const difficulty = {};
 try {
   const diffDir = fileURLToPath(new URL("../data/difficulty/", import.meta.url));
@@ -228,7 +229,10 @@ for (const f of readdirSync(dataDir)
             trud: difficulty[q.id].logit,
             trud_pct: difficulty[q.id].pct,
             trud_pct_etap: difficulty[q.id].pct_etap,
-            trud_n: difficulty[q.id].n
+            trud_n: difficulty[q.id].n,
+            ...(difficulty[q.id].czesci
+              ? { trud_cale: difficulty[q.id].cale, trud_czesci: difficulty[q.id].czesci }
+              : {}) // judged part by part: trud is the parts' mean, trud_cale the whole task
           }
         : {}), // judged difficulty, 0 = reference-panel mean (data/difficulty sidecars)
       ...(solutions[q.id] && !q.answer?.solution_html && !q.answer?.model?.solution_html

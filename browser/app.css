@@ -22,17 +22,17 @@
   --border-strong: hsl(var(--tint-h) var(--tint-s) 75%); /* input / select borders, edit outline */
   --border-strong-hover: hsl(var(--tint-h) var(--tint-s) 73%); /* button hover border */
 
-  /* "Statystyki" chart colours (validated with the dataviz palette checker): --lv1..5 the
-     Trudność levels, one blue ramp light→dark; --div-* the easier ↔ harder diverging scale
-     with a grey midpoint; --st-* the ✓ / ✗ / unmarked progress states */
-  --lv1: #86b6ef;
+  /* "Statystyki" chart colours (adjacent-step separation checked with the dataviz palette
+     validator, light and dark): --lv1..5 the Trudność levels, a diverging blue (easy) → grey
+     (średnie) → red (hard) scale, so blue means "easier" and red "harder" in every chart; the
+     paper grid and map mix their continuous colours from the same five (levelFill in
+     statsview.js), so one colour means one difficulty everywhere; --st-* the ✓ / ✗ /
+     unmarked progress states */
+  --lv1: #184f95;
   --lv2: #5598e7;
-  --lv3: #2a78d6;
-  --lv4: #1c5cab;
-  --lv5: #104281;
-  --div-lo: #2a78d6;
-  --div-mid: #f0efec;
-  --div-hi: #e34948;
+  --lv3: #d9d7d0;
+  --lv4: #ee7f7b;
+  --lv5: #b92c2c;
   --st-ok: #0ca30c;
   --st-bad: #ec835a;
   --st-none: #dcdcd8;
@@ -66,8 +66,14 @@ h1 {
   color: #555;
   display: flex;
   gap: 2rem;
-  padding: 0.4rem 1.5rem;
+  padding: var(--tb-pad-top) 1.5rem var(--tb-pad-bottom);
   align-items: center;
+
+  /* more room above than below: the Zadania / Statystyki tabs hang down to the bottom edge,
+     so the row's middle line (and with it every topbar item) sits a little low, level with
+     the tab labels */
+  --tb-pad-top: 0.55rem;
+  --tb-pad-bottom: 0.25rem;
 }
 .tb-side {
   flex: 0 0 250px;
@@ -455,13 +461,67 @@ h1 {
 .viewseg button + button {
   border-left: 1px solid var(--border-mid);
 }
-.viewseg button[aria-pressed="true"] {
+.viewseg button[aria-pressed="true"],
+.viewseg button[aria-selected="true"] {
   background: var(--btn-hover);
   color: #222;
 }
+
+/* Real tabs: the topbar's Zadania / Statystyki switch (.viewtabs) and the Statystyki tabs
+   (.st-tabs) sit on a bottom border line and reach over it by 1px; the inactive tab redraws
+   that line itself, and the active tab takes the page background with no bottom border, so
+   it opens into the content below. */
+.viewtabs,
+.st-tabs {
+  align-items: flex-end;
+  border: none;
+  border-radius: 0;
+  overflow: visible;
+  gap: 0.25rem;
+}
+.viewtabs button,
+.viewtabs button + button,
+.st-tabs button,
+.st-tabs button + button {
+  border: 1px solid var(--border);
+  border-radius: 6px 6px 0 0;
+  background: color-mix(in srgb, var(--surface-dim), #fff 55%);
+}
+.viewtabs button:hover,
+.st-tabs button:hover {
+  background: color-mix(in srgb, var(--surface-dim), #fff 80%);
+}
+.viewtabs button[aria-pressed="true"],
+.st-tabs button[aria-selected="true"] {
+  background: #fff;
+  border-bottom-color: #fff;
+  cursor: default;
+}
+
+/* the topbar's tabs hang from just below its top edge down over its bottom border: the
+   negative margins reach into the topbar's padding and over the 1px border, so the taller
+   tabs don't grow the topbar */
+.viewtabs {
+  align-self: stretch;
+  margin: calc(0.2rem - var(--tb-pad-top)) 0 calc(-1px - var(--tb-pad-bottom));
+}
+.viewtabs button {
+  padding: 0.45rem 0.8rem;
+}
+
+/* in the list view the tab opens into the list bar (page / order / print), not the page */
+#viewList[aria-pressed="true"] {
+  background: var(--surface-panel);
+  border-bottom-color: var(--surface-panel);
+}
+
+/* the stats tabs keep the selected tab's label on a phone, so the view stays named */
 @media (max-width: 600px) {
   .viewseg .vlabel {
     display: none;
+  }
+  .st-tabs button[aria-selected="true"] .vlabel {
+    display: inline;
   }
 }
 
@@ -488,27 +548,50 @@ h1 {
   margin: 0 0 0.3rem;
   font-size: 1.2rem;
 }
+
+/* title left, tabs right, on the line the active tab opens through */
+.st-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+  border-bottom: 1px solid var(--border);
+}
+.st-head h2 {
+  margin-bottom: 0.15rem;
+}
+.st-tabs {
+  margin-bottom: -1px;
+}
 .stats-view h3 {
   margin: 0.8rem 0 0.2rem;
   font-size: 1rem;
 }
-.st-scope,
 .st-note,
 .st-empty {
   font-size: 0.82rem;
   color: #666;
   margin: 0.3rem 0 0.6rem;
 }
-.st-tabs,
+.st-help {
+  font-size: 0.95rem;
+  vertical-align: 0.1em;
+}
+.st-view {
+  margin-top: 1.2rem;
+}
 .st-seg {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.3rem;
   margin: 0.6rem 0;
 }
 .st-tabs button,
-.st-seg button,
-.st-back,
+.st-seg button {
+  font-size: 0.85rem;
+  padding: 0.3rem 0.7rem;
+}
+.st-tabs button {
+  padding: 0.35rem 0.75rem;
+}
 .st-open {
   font: inherit;
   font-size: 0.85rem;
@@ -518,16 +601,6 @@ h1 {
   background: var(--btn);
   color: inherit;
   cursor: pointer;
-}
-.st-tabs button[aria-selected="true"],
-.st-seg button[aria-pressed="true"] {
-  background: var(--lv3);
-  border-color: var(--lv3);
-  color: #fff;
-}
-.st-tabs {
-  border-bottom: 1px solid var(--border);
-  padding-bottom: 0.6rem;
 }
 .st-open {
   margin-top: 0.6rem;
@@ -540,6 +613,14 @@ h1 {
 .st-scroll {
   overflow-x: auto;
 }
+
+/* the grid's voivodeship labels hang in the gutter left of the main column (like the list
+   bar's), so the year columns start at the column's edge; phones have no gutter */
+@media screen and (min-width: 601px) {
+  .st-gridwrap {
+    margin-left: calc(-1 * var(--lw));
+  }
+}
 .st-svg {
   display: block;
   max-width: none;
@@ -551,6 +632,10 @@ h1 {
   font-size: 10.5px;
   fill: #777;
 }
+.st-grid {
+  stroke: var(--border);
+  stroke-width: 1;
+}
 .st-label {
   font-size: 12px;
   fill: currentColor;
@@ -559,9 +644,90 @@ h1 {
   cursor: pointer;
 }
 .st-cell:hover,
-.st-tile:hover rect {
+.st-cell.cur {
   stroke: currentColor;
   stroke-width: 1.5;
+}
+.st-profile {
+  min-height: 12rem; /* the first hover doesn't push the page much */
+}
+.st-sub {
+  font-weight: normal;
+}
+
+/* a paper's profile: header, rank, then the bars with the level list always right beside
+   them; on a narrow column the bars scroll instead of pushing the list onto a new line */
+.st-profile h3 {
+  margin: 0 0 0.15rem;
+}
+.st-rank {
+  margin: 0 0 0.5rem;
+}
+.st-paper {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.5rem;
+}
+.st-paper > .st-scroll {
+  min-width: 0;
+}
+.st-paper > .st-facts {
+  flex: none;
+  max-width: 14rem; /* the partial-view note wraps instead of widening the column */
+}
+.st-facts,
+.st-rank {
+  font-size: 0.82rem;
+  color: #555;
+}
+.st-facts p {
+  margin: 0 0 0.5rem;
+}
+.st-levels {
+  list-style: none;
+  margin: 0 0 0.6rem;
+  padding: 0;
+}
+.st-levels li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  line-height: 1.6;
+}
+.st-levels .st-swatch {
+  margin-left: 0;
+}
+.st-max {
+  fill: currentColor;
+  stroke: var(--surface);
+  stroke-width: 1.5;
+  pointer-events: none;
+}
+.st-trendg {
+  pointer-events: none;
+}
+.st-trend {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.st-trend.st-gap {
+  stroke-dasharray: 2 3;
+}
+.st-halo {
+  fill: none;
+  stroke: var(--surface);
+  stroke-width: 3.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  opacity: 0.8;
+}
+.st-pt {
+  fill: currentColor;
+  stroke: var(--surface);
+  stroke-width: 1;
 }
 .st-cell.empty {
   fill: none;
@@ -569,24 +735,50 @@ h1 {
   stroke-dasharray: 2 2;
   cursor: default;
 }
-.st-tile {
+.st-woj {
   cursor: pointer;
+  stroke: var(--surface);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+.st-woj:hover {
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+.st-woj.empty {
+  fill: none;
+  stroke: var(--border-mid);
+  stroke-dasharray: 2 2;
+  cursor: default;
+}
+
+/* labels sit above every outline and let clicks through to the region underneath */
+.st-woj-label {
+  pointer-events: none;
 }
 .st-tile-code {
-  font-size: 15px;
+  font-size: 12px;
   font-weight: 600;
   fill: currentColor;
 }
 .st-tile-n {
-  font-size: 11px;
+  font-size: 9.5px;
   fill: currentColor;
   opacity: 0.75;
 }
 .st-ink-light text {
   fill: #fff;
 }
+
+/* dark mode's outer levels are its lightest colours: the flipped ink goes dark there */
+html.dark .st-ink-light text {
+  fill: #1c1c1a;
+}
 .st-map {
   margin: 0.4rem 0;
+  width: 100%;
+  max-width: 520px;
+  height: auto;
 }
 .st-range select {
   font: inherit;
@@ -605,7 +797,14 @@ h1 {
   width: 9rem;
   height: 0.7rem;
   border-radius: 3px;
-  background: linear-gradient(90deg, var(--div-lo), var(--div-mid), var(--div-hi));
+  background: linear-gradient(
+    in oklch 90deg,
+    var(--lv1) 10%,
+    var(--lv2) 30%,
+    var(--lv3) 50%,
+    var(--lv4) 70%,
+    var(--lv5) 90%
+  );
 }
 .st-swatch {
   width: 0.8rem;
@@ -616,6 +815,144 @@ h1 {
 .st-swatch.empty {
   border: 1px dashed var(--border-mid);
   box-sizing: border-box;
+}
+
+/* chart + upright colour legend side by side; the legend wraps below when the row runs out
+   of room (the chart then shrinks and scrolls, see .st-scroll) */
+/* The Arkusze grid with a side column: the stage switch stacked at the top, the colour
+   legend down at the grid's bottom edge. When the column is too narrow for the side column
+   (612px of grid in the column + a 2.2rem gap + 168px of legend), the switch goes above the grid,
+   laid out flat again, and the legend below it. */
+.st-view {
+  container-type: inline-size;
+}
+.st-gridrow {
+  display: grid;
+  grid-template-columns: minmax(0, auto) auto;
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    "grid switch"
+    "grid legend";
+  gap: 1rem 2.2rem;
+  justify-content: start; /* tracks at their content width, not stretched to fill the row */
+  margin: 1rem 0 2.125rem;
+}
+.st-gridrow > .st-scroll {
+  grid-area: grid;
+}
+.st-gridrow > .st-radios {
+  grid-area: switch;
+  margin-top: 1px; /* "Etap" on the baseline of the year labels */
+}
+.st-radios {
+  border: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.85rem;
+}
+.st-radios legend {
+  padding: 0;
+  margin-bottom: 0.3rem;
+  font-size: 0.78rem;
+  color: #666;
+}
+.st-radios label {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  cursor: pointer;
+}
+.st-radios input {
+  margin: 0;
+}
+.st-gridrow > .st-vlegend {
+  grid-area: legend;
+  align-self: end;
+}
+@container (max-width: 815px) {
+  .st-gridrow {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    grid-template-areas: "switch" "grid" "legend";
+  }
+  .st-gridrow > .st-radios {
+    margin-top: 0;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.3rem 1rem;
+  }
+  .st-radios legend {
+    float: left; /* a legend can't be a flex item; floated it sits in the row */
+    margin: 0;
+  }
+  .st-gridrow > .st-vlegend {
+    align-self: start;
+  }
+}
+.st-vlegend {
+  max-width: 10.5rem;
+  font-size: 0.78rem;
+  color: #666;
+}
+.st-vhead {
+  line-height: 1.3;
+  margin-bottom: 0.6rem;
+}
+.st-vscale {
+  position: relative;
+  height: 11rem;
+  width: 9rem;
+  margin-bottom: 1.2rem;
+}
+.st-vramp {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 12px;
+  border-radius: 3px;
+  background: linear-gradient(
+    in oklch to top,
+    var(--lv1) 10%,
+    var(--lv2) 30%,
+    var(--lv3) 50%,
+    var(--lv4) 70%,
+    var(--lv5) 90%
+  );
+}
+.st-vtick,
+.st-vname {
+  position: absolute;
+  transform: translateY(50%);
+  line-height: 1;
+  white-space: nowrap;
+}
+.st-vtick {
+  left: 12px;
+  color: #999;
+}
+.st-vtick::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 5px;
+  border-top: 1px solid currentColor;
+}
+.st-vname {
+  left: 24px;
+}
+.st-vitems {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0.4rem;
+}
+.st-vitems .st-swatch {
+  display: block;
+  margin-left: 0;
 }
 .st-rows {
   display: flex;
@@ -2289,7 +2626,7 @@ body.hide-mental .mental-toggle {
     padding-left: 0;
   }
   .topbar {
-    padding: 0.4rem 0.75rem;
+    padding: var(--tb-pad-top) 0.75rem var(--tb-pad-bottom);
   } /* match .layout's inline padding, so the ☰ lines up with the question text */
 
   /* Worksheet-curation UI off entirely — CSS-hide ONLY. The inputs and state must stay in the
@@ -2596,15 +2933,12 @@ body.hide-mental .mental-toggle {
     --border-strong: hsl(var(--tint-h) 12% 40%);
     --border-strong-hover: hsl(var(--tint-h) 12% 47%);
 
-    /* dark mode's own steps of the same ramps: the levels brighten with difficulty here */
-    --lv1: #184f95;
-    --lv2: #256abf;
-    --lv3: #3987e5;
-    --lv4: #6da7ec;
-    --lv5: #b7d3f6;
-    --div-lo: #3987e5;
-    --div-mid: #383835;
-    --div-hi: #e66767;
+    /* dark mode's own steps of the same scales: the level extremes are the brightest here */
+    --lv1: #8fbcf2;
+    --lv2: #3d7cc9;
+    --lv3: #5e5d58;
+    --lv4: #d0605d;
+    --lv5: #f5a3a0;
     --st-none: #4a4a46;
   }
   html.dark body {
@@ -2700,8 +3034,24 @@ body.hide-mental .mental-toggle {
   html.dark .topic-view-toggle {
     color: hsl(var(--tint-h) 9% 52%);
   }
-  html.dark .viewseg button[aria-pressed="true"] {
+  html.dark .viewseg button[aria-pressed="true"],
+  html.dark .viewseg button[aria-selected="true"] {
     color: hsl(var(--tint-h) 14% 95%);
+  }
+  html.dark .viewtabs button,
+  html.dark .viewtabs button + button,
+  html.dark .st-tabs button,
+  html.dark .st-tabs button + button {
+    background: color-mix(in srgb, var(--surface-dim), #fff 4%);
+  }
+  html.dark .viewtabs button:hover,
+  html.dark .st-tabs button:hover {
+    background: color-mix(in srgb, var(--surface-dim), #fff 8%);
+  }
+  html.dark .viewtabs button[aria-pressed="true"],
+  html.dark .st-tabs button[aria-selected="true"] {
+    background: hsl(var(--tint-h) 16% 11%);
+    border-bottom-color: hsl(var(--tint-h) 16% 11%);
   }
 
   /* hover states brighten the muted glyphs/links back up */
@@ -2789,10 +3139,13 @@ body.hide-mental .mental-toggle {
   /* .about-pop hard-codes #333/#444 body ink (dark on dark = invisible); lift to the body text */
   html.dark .about-pop,
   html.dark .prog-pop,
-  html.dark .st-scope,
   html.dark .st-note,
   html.dark .st-empty,
   html.dark .st-legend,
+  html.dark .st-vlegend,
+  html.dark .st-facts,
+  html.dark .st-rank,
+  html.dark .st-radios legend,
   html.dark .about-body p,
   html.dark .about-body li,
   html.dark .about-xlink button {

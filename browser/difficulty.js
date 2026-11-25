@@ -20,10 +20,6 @@
 
   const judged = q => q.trud != null;
   const mean = xs => (xs.length ? xs.reduce((s, x) => s + x, 0) / xs.length : 0);
-  const sd = xs => {
-    const m = mean(xs);
-    return Math.sqrt(mean(xs.map(x => (x - m) ** 2)));
-  };
 
   // counts per level 1..5 (index 0..4) over the judged questions
   function levelCounts(qs) {
@@ -61,6 +57,7 @@
       const js = p.qs.filter(judged);
       const wsum = js.reduce((s, q) => s + (q.points || 1), 0);
       p.w = js.length ? js.reduce((s, q) => s + (q.points || 1) * q.trud, 0) / wsum : null;
+      p.weight = wsum;
       p.points = p.qs.reduce((s, q) => s + (q.points || 0), 0);
       p.levels = levelCounts(p.qs);
       p.qs.sort((a, b) => a.number - b.number);
@@ -72,58 +69,78 @@
   const rankAmong = (w, others) =>
     others.length > 1 ? others.filter(x => x < w).length / (others.length - 1) : 0.5;
 
-  // Colour position of a value on a diverging scale centred on the mean of `ws`: -1 = much
-  // easier, 0 = average, +1 = much harder (clamped at two standard deviations).
-  function scaler(ws) {
-    const m = mean(ws),
-      s = sd(ws) || 1;
-    return w => Math.max(-1, Math.min(1, (w - m) / (2 * s)));
+  // Logit -> share of the bank's judged questions strictly easier (0..1): the same figure as
+  // a question's trud_pct, so a paper or voivodeship whose mean logit equals a question's
+  // logit gets that question's colour. This is what every Statystyki colour is made of.
+  function questionScale(qs) {
+    const ls = qs
+      .filter(judged)
+      .map(q => q.trud)
+      .sort((x, y) => x - y);
+    return w => {
+      let lo = 0,
+        hi = ls.length;
+      while (lo < hi) {
+        const mid = (lo + hi) >> 1;
+        if (ls[mid] < w) {
+          lo = mid + 1;
+        } else {
+          hi = mid;
+        }
+      }
+      return ls.length ? lo / ls.length : 0.5;
+    };
   }
 
   // The woj × year grid for one stage. cells: "woj|year" -> [paper, ...] (two papers share a
-  // cell when a year had a primary and a gimnazjum paper, or two dates). Colour and rank are
-  // measured against `refPs` — the caller passes the whole bank, so a paper keeps its colour
-  // while the filters narrow the grid around it.
+  // cell when a year had a primary and a gimnazjum paper, or two dates). Rows and columns
+  // come from `refPs` — the caller passes the whole bank, so the grid keeps its shape while
+  // the filters narrow the view (filtered-out cells stay as empty slots instead of
+  // collapsing the table). The shape spans every stage: a
+  // voivodeship or year with papers of another stage only still gets its (empty) row/column.
   function grid(ps, stage, refPs = ps) {
     const sp = ps.filter(p => p.stage === stage && p.w != null);
-    const ws = refPs.filter(p => p.stage === stage && p.w != null).map(p => p.w);
     const cells = new Map();
     for (const p of sp) {
       const k = `${p.woj}|${p.year}`;
       cells.set(k, [...(cells.get(k) || []), p]);
     }
     return {
-      wojs: [...new Set(sp.map(p => p.woj))].sort(),
-      years: [...new Set(sp.map(p => p.year))].sort(),
-      cells,
-      t: scaler(ws),
-      rank: w => rankAmong(w, ws)
+      wojs: [...new Set(refPs.map(p => p.woj))].sort(),
+      years: [...new Set(refPs.map(p => p.year))].sort(),
+      cells
     };
   }
 
-  // Per-voivodeship mean paper difficulty for one stage over a year range (inclusive, school
-  // years compare as strings). Restricting the years matters: the bank covers 2 voivodeships
-  // in 2009/10 but 15–16 from 2019/20, so an all-years mean would compare different eras.
-  // Colour and place are measured against the voivodeship means of `refPs` (the whole bank,
-  // from the caller) over the same years, like the grid.
+  // Per-voivodeship difficulty on one stage over a year range (inclusive, school years compare
+  // as strings). Restricting the years matters: the bank covers 2 voivodeships in 2009/10 but
+  // 15–16 from 2019/20, so an all-years mean would compare different eras. `w` is the
+  // points-weighted mean logit of all the voivodeship's judged questions in range — one
+  // average, the same definition as a paper's (a paper is a voivodeship with one paper), so
+  // long papers weigh more than short ones. `pct` = share of `refPs` voivodeships (the whole
+  // bank, from the caller) it is harder than; `place` 1 = hardest among them. Stages are never
+  // pooled: a wojewódzki paper is harder than a szkolny one by design.
   function byWoj(ps, stage, fromYear, toYear, refPs = ps) {
-    const meansOf = list => {
+    const means = list => {
       const out = new Map();
       for (const p of list) {
         if (p.stage === stage && p.w != null && p.year >= fromYear && p.year <= toYear) {
-          out.set(p.woj, [...(out.get(p.woj) || []), p]);
+          const r = out.get(p.woj) || { woj: p.woj, n: 0, sum: 0, weight: 0 };
+          r.n++;
+          r.sum += p.w * p.weight;
+          r.weight += p.weight;
+          out.set(p.woj, r);
         }
       }
-      return [...out].map(([woj, l]) => ({ woj, n: l.length, w: mean(l.map(p => p.w)) }));
+      return [...out.values()].map(({ woj, n, sum, weight }) => ({ woj, n, w: sum / weight }));
     };
-    const rows = meansOf(ps);
-    const ws = meansOf(refPs).map(r => r.w);
-    const t = scaler(ws);
-    for (const r of rows) {
-      r.t = t(r.w);
-      r.place = ws.filter(x => x > r.w).length + 1; // 1 = hardest
-    }
-    return rows;
+    const ref = means(refPs).map(r => r.w);
+    return means(ps).map(r => ({
+      ...r,
+      pct: rankAmong(r.w, ref),
+      place: ref.filter(x => x > r.w).length + 1,
+      of: ref.length
+    }));
   }
 
   // One row per catalog category: level distribution and mean percentile of its judged
@@ -164,5 +181,5 @@
     return rows;
   }
 
-  return { papers, grid, byWoj, topicRows, progressByLevel, levelCounts, rankAmong };
+  return { papers, questionScale, grid, byWoj, topicRows, progressByLevel, levelCounts, rankAmong };
 });
