@@ -296,6 +296,7 @@ function profileHtml(ps, cell) {
     .map(p => p.w);
   return list
     .map(p => {
+      const estMin = p.qs.reduce((s, q) => s + (q.est_min || 0), 0);
       const viewNote =
         p.qs.length < bankPapers().find(b => b.key === p.key).qs.length
           ? `<p>Widok zawiera ${p.qs.length} zadań tego arkusza — profil i ocena dotyczą tylko ich.</p>`
@@ -303,7 +304,7 @@ function profileHtml(ps, cell) {
 
       // header, rank under it, then the bars with the level list beside them
       return (
-        `<h3>${esc(p.woj)} · ${esc(p.year)} · etap ${esc(STAGE_NAMES[p.stage])}${p.school === "gimnazjum" ? " · gimnazjum" : ""}<span class="st-sub"> · ${p.qs.length} ${pluralQuestions(p.qs.length)}, ${p.points} pkt</span></h3>` +
+        `<h3>${esc(p.woj)} · ${esc(p.year)} · etap ${esc(STAGE_NAMES[p.stage])}${p.school === "gimnazjum" ? " · gimnazjum" : ""}<span class="st-sub"> · ${p.qs.length} ${pluralQuestions(p.qs.length)}, ${p.points} pkt${estMin ? `, ≈${fmtMin(estMin)}` : ""}</span></h3>` +
         `<p class="st-rank">Trudniejszy niż ${pct(Difficulty.rankAmong(p.w, bankWs))} arkuszy etapu ${esc(STAGE_GENITIVE[p.stage])} w archiwum</p>` +
         `<div class="st-paper">${paperBarsHtml(p)}<div class="st-facts">` +
         levelListHtml(p.levels) +
