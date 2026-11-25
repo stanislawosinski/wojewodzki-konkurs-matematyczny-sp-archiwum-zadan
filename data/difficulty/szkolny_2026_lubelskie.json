@@ -1,104 +1,260 @@
 {
  "szkolny_2026_lubelskie_q1": {
-  "logit": 1.35,
-  "n": 32,
-  "pct": 0.625,
-  "pct_etap": 0.694
+  "logit": 1.42,
+  "n": 36,
+  "pct": 0.679,
+  "pct_etap": 0.748
  },
  "szkolny_2026_lubelskie_q10": {
-  "logit": 0.53,
-  "n": 32,
-  "pct": 0.547,
-  "pct_etap": 0.617
+  "cale": {
+   "logit": 0.55,
+   "pct": 0.599
+  },
+  "czesci": [
+   {
+    "logit": -4.52,
+    "pct": 0.125
+   },
+   {
+    "logit": -1.79,
+    "pct": 0.357
+   },
+   {
+    "logit": -4.09,
+    "pct": 0.15
+   }
+  ],
+  "logit": -3.47,
+  "n": 36,
+  "pct": 0.201,
+  "pct_etap": 0.236
  },
  "szkolny_2026_lubelskie_q11": {
-  "logit": 1.57,
-  "n": 32,
-  "pct": 0.645,
-  "pct_etap": 0.717
+  "cale": {
+   "logit": 1.18,
+   "pct": 0.655
+  },
+  "czesci": [
+   {
+    "logit": -4.89,
+    "pct": 0.102
+   },
+   {
+    "logit": -1.26,
+    "pct": 0.41
+   },
+   {
+    "logit": -1.31,
+    "pct": 0.406
+   }
+  ],
+  "logit": -2.48,
+  "n": 36,
+  "pct": 0.289,
+  "pct_etap": 0.338
  },
  "szkolny_2026_lubelskie_q12": {
-  "logit": 4.37,
-  "n": 36,
-  "pct": 0.856,
-  "pct_etap": 0.908
+  "cale": {
+   "logit": 4.65,
+   "pct": 0.89
+  },
+  "czesci": [
+   {
+    "logit": -0.89,
+    "pct": 0.447
+   },
+   {
+    "logit": -9.65,
+    "pct": 0.0
+   },
+   {
+    "logit": 2.0,
+    "pct": 0.729
+   },
+   {
+    "logit": 1.49,
+    "pct": 0.686
+   }
+  ],
+  "logit": -1.76,
+  "n": 40,
+  "pct": 0.358,
+  "pct_etap": 0.42
  },
  "szkolny_2026_lubelskie_q13": {
-  "logit": 1.18,
-  "n": 32,
-  "pct": 0.609,
-  "pct_etap": 0.679
+  "logit": 1.02,
+  "n": 36,
+  "pct": 0.64,
+  "pct_etap": 0.709
  },
  "szkolny_2026_lubelskie_q14": {
-  "logit": 1.06,
-  "n": 32,
-  "pct": 0.596,
-  "pct_etap": 0.663
+  "logit": 1.34,
+  "n": 40,
+  "pct": 0.671,
+  "pct_etap": 0.741
  },
  "szkolny_2026_lubelskie_q15": {
-  "logit": 1.24,
-  "n": 32,
-  "pct": 0.613,
-  "pct_etap": 0.683
+  "logit": 1.26,
+  "n": 36,
+  "pct": 0.663,
+  "pct_etap": 0.734
  },
  "szkolny_2026_lubelskie_q16": {
-  "logit": -0.36,
+  "logit": -0.39,
   "n": 32,
-  "pct": 0.455,
-  "pct_etap": 0.522
+  "pct": 0.5,
+  "pct_etap": 0.573
  },
  "szkolny_2026_lubelskie_q17": {
-  "logit": 7.01,
-  "n": 32,
-  "pct": 0.964,
-  "pct_etap": 0.987
+  "logit": 7.08,
+  "n": 36,
+  "pct": 0.969,
+  "pct_etap": 0.989
  },
  "szkolny_2026_lubelskie_q2": {
   "logit": 1.1,
-  "n": 32,
-  "pct": 0.6,
-  "pct_etap": 0.669
+  "n": 36,
+  "pct": 0.648,
+  "pct_etap": 0.719
  },
  "szkolny_2026_lubelskie_q3": {
-  "logit": -4.33,
-  "n": 32,
-  "pct": 0.123,
-  "pct_etap": 0.145
+  "logit": -4.28,
+  "n": 36,
+  "pct": 0.138,
+  "pct_etap": 0.162
  },
  "szkolny_2026_lubelskie_q4": {
-  "logit": 1.03,
+  "logit": 0.96,
   "n": 32,
-  "pct": 0.592,
-  "pct_etap": 0.66
+  "pct": 0.634,
+  "pct_etap": 0.703
  },
  "szkolny_2026_lubelskie_q5": {
-  "logit": 6.01,
-  "n": 32,
-  "pct": 0.934,
-  "pct_etap": 0.967
+  "cale": {
+   "logit": 6.13,
+   "pct": 0.946
+  },
+  "czesci": [
+   {
+    "logit": 1.99,
+    "pct": 0.729
+   },
+   {
+    "logit": -2.09,
+    "pct": 0.325
+   },
+   {
+    "logit": -2.95,
+    "pct": 0.247
+   },
+   {
+    "logit": -1.96,
+    "pct": 0.339
+   }
+  ],
+  "logit": -1.25,
+  "n": 40,
+  "pct": 0.41,
+  "pct_etap": 0.482
  },
  "szkolny_2026_lubelskie_q6": {
-  "logit": 1.38,
-  "n": 32,
-  "pct": 0.628,
-  "pct_etap": 0.697
+  "cale": {
+   "logit": 1.3,
+   "pct": 0.668
+  },
+  "czesci": [
+   {
+    "logit": -0.1,
+    "pct": 0.53
+   },
+   {
+    "logit": -0.58,
+    "pct": 0.479
+   }
+  ],
+  "logit": -0.34,
+  "n": 36,
+  "pct": 0.504,
+  "pct_etap": 0.579
  },
  "szkolny_2026_lubelskie_q7": {
-  "logit": 5.21,
-  "n": 32,
-  "pct": 0.902,
-  "pct_etap": 0.944
+  "cale": {
+   "logit": 5.25,
+   "pct": 0.917
+  },
+  "czesci": [
+   {
+    "logit": -5.23,
+    "pct": 0.084
+   },
+   {
+    "logit": -4.42,
+    "pct": 0.128
+   },
+   {
+    "logit": -0.7,
+    "pct": 0.467
+   },
+   {
+    "logit": -1.72,
+    "pct": 0.364
+   },
+   {
+    "logit": -4.96,
+    "pct": 0.098
+   }
+  ],
+  "logit": -3.41,
+  "n": 36,
+  "pct": 0.207,
+  "pct_etap": 0.24
  },
  "szkolny_2026_lubelskie_q8": {
-  "logit": -0.21,
+  "cale": {
+   "logit": -0.26,
+   "pct": 0.513
+  },
+  "czesci": [
+   {
+    "logit": -1.26,
+    "pct": 0.41
+   },
+   {
+    "logit": -0.77,
+    "pct": 0.461
+   }
+  ],
+  "logit": -1.01,
   "n": 32,
-  "pct": 0.47,
-  "pct_etap": 0.539
+  "pct": 0.436,
+  "pct_etap": 0.509
  },
  "szkolny_2026_lubelskie_q9": {
-  "logit": 6.17,
-  "n": 32,
-  "pct": 0.94,
-  "pct_etap": 0.972
+  "cale": {
+   "logit": 6.27,
+   "pct": 0.95
+  },
+  "czesci": [
+   {
+    "logit": -0.32,
+    "pct": 0.507
+   },
+   {
+    "logit": -0.74,
+    "pct": 0.463
+   },
+   {
+    "logit": -1.76,
+    "pct": 0.359
+   },
+   {
+    "logit": -0.79,
+    "pct": 0.458
+   }
+  ],
+  "logit": -0.9,
+  "n": 36,
+  "pct": 0.446,
+  "pct_etap": 0.522
  }
 }

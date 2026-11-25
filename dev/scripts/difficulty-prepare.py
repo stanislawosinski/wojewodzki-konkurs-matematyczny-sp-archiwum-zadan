@@ -140,6 +140,68 @@ def item_text(q, code):
     }
 
 
+# --- multi-part tasks: one item per 1-point part ----------------------------------------------
+# A task splits when every point is its own part: true/false with one statement per point, or an
+# open task whose prompt is a list with one <li> per point and whose key splits into as many
+# answers (crosswords, "a) … g)" lists). Part ids are "<question id>#<n>" (1-based). Pilot
+# 2026-11-23: one P/F statement lands where 1-point closed questions are (−1.87 vs −1.88).
+
+def _solution(q):
+    a = q.get("answer") or {}
+    return to_text(a.get("solution_html") or q.get("sol_ai") or "")[:1200]
+
+
+def _tf_parts(q):
+    key = str((q.get("answer") or {}).get("correct"))
+    if len(q["choices"]) != q["points"] or not re.fullmatch(f"[PF]{{{q['points']}}}", key):
+        return None
+    stem = to_text(q["prompt_html"])
+    figs = item_text(q, "")["rysunki"]
+    return [{"typ": "true_false", "pkt": 1,
+             "tresc": f"{stem} — Ta pozycja to JEDNO zdanie tego zadania (1 pkt). Oceń, czy zdanie jest "
+                      f"prawdziwe: {c.get('label')}) {to_text(c.get('html'))}",
+             "odpowiedzi": "P (prawda) | F (fałsz)", "klucz": key[i], "rozwiazanie": _solution(q),
+             "rysunki": figs} for i, c in enumerate(q["choices"])]
+
+
+def _with_label(i, lettered, text):
+    if re.match(r"\s*(?:[a-z]|\d{1,2})[).]", text):
+        return text
+    return f"{'abcdefghijklmnopqrstuvwxyz'[i] + ')' if lettered else str(i + 1) + '.'} {text}"
+
+
+def _list_parts(q):
+    html = q["prompt_html"]
+    m = re.search(r"<(ol|ul)[^>]*>(.*?)</\1>", html, re.S)
+    if not m or len(re.findall(r"<(?:ol|ul)[\s>]", html)) != 1:
+        return None
+    items = re.findall(r"<li[^>]*>(.*?)</li>", m.group(2), re.S)
+    key = str((q.get("answer") or {}).get("correct"))
+    keys = [k.strip(" ,;") for k in re.split(r"(?:^|[,;]\s*)(?:[a-zA-Z]|\d{1,2})\)\s*", key) if k.strip(" ,;")]
+    if len(keys) != len(items):
+        keys = [k.strip() for k in key.split(";")]
+    if not (len(items) == len(keys) == q["points"]):
+        return None
+    stem = to_text(html[: m.start()] + " " + html[m.end():])
+    lettered = bool(re.match(r"\s*[a-z]\)", key))
+    return [{"typ": "open", "pkt": 1,
+             "tresc": f"{stem} — Ta pozycja to JEDNA część tego zadania (1 pkt), oceniasz tylko ją: "
+                      + _with_label(i, lettered, to_text(t)),
+             "odpowiedzi": "", "klucz": keys[i], "rozwiazanie": "", "rysunki": []}
+            for i, t in enumerate(items)]
+
+
+def split_parts(q):
+    """The 1-point parts of a multi-part task as judge items (without "kod"), or None."""
+    if (q.get("points") or 0) < 2:
+        return None
+    if q["type"] == "true_false":
+        return _tf_parts(q)
+    if q["type"] == "open":
+        return _list_parts(q)
+    return None
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--name", required=True, help="run name, e.g. szkolne-kraj (used in file names)")
@@ -152,6 +214,8 @@ def main():
     ap.add_argument("--sets", type=int, default=50, help="sets per judge (default 50)")
     ap.add_argument("--out", type=Path, help="work dir (default dev/work/difficulty/<name>)")
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--parts", action="store_true",
+                    help="judge the 1-point parts of multi-part tasks (ids <question id>#<n>) instead of whole questions")
     ap.add_argument("--dry-run", action="store_true", help="do not touch kody.json / aliasy.json")
     args = ap.parse_args()
 
@@ -173,7 +237,7 @@ def main():
 
     def wanted(q):
         a = q.get("answer") or {}
-        return (q["id"] not in coded and q["id"] not in aliases and not q.get("annulled")
+        return ((args.parts or q["id"] not in coded) and q["id"] not in aliases and not q.get("annulled")
                 and (a.get("correct") is not None or (a.get("model") or {}).get("corroborated"))
                 and (not args.stage or q["stage"] in args.stage)
                 and (not args.woj or q["wojewodztwo"] in args.woj)
@@ -181,12 +245,21 @@ def main():
                 and (not args.from_year or int(q["school_year"][:4]) >= args.from_year))
 
     pool = sorted((q for q in questions.values() if wanted(q)), key=lambda q: q["id"])
+    part_items = {}
+    if args.parts:
+        # reprints of a split task share its parts through aliasy.json (see difficulty-fit.py);
+        # a task already split in an earlier run has its part 1 coded
+        for q in pool:
+            parts = split_parts(q) if f"{q['id']}#1" not in coded else None
+            for i, item in enumerate(parts or [], 1):
+                part_items[f"{q['id']}#{i}"] = item
+        pool = [{"id": pid} for pid in sorted(part_items)]
     if args.limit:
         pool = pool[: args.limit]
     pool_ids = {q["id"] for q in pool}
 
     new_aliases = {}
-    for q in pool:
+    for q in pool if not args.parts else []:
         if q["id"] in new_aliases:
             continue
         dups = [by_hash[h] for h in (q.get("dup") or []) if h in by_hash]
@@ -243,7 +316,8 @@ def main():
     for j, js in enumerate(per_judge, 1):
         needed = sorted({c for s in js for c in s})
         (out / f"zadania-s{j}.json").write_text(json.dumps(
-            [item_text(questions[all_codes[c]], c) for c in needed], ensure_ascii=False, indent=1))
+            [{"kod": c, **part_items[all_codes[c]]} if all_codes[c] in part_items
+             else item_text(questions[all_codes[c]], c) for c in needed], ensure_ascii=False, indent=1))
         (out / f"zestawy-s{j}.txt").write_text("".join(f"{i}. {', '.join(s)}\n" for i, s in enumerate(js, 1)))
     (out / "zestawy.json").write_text(json.dumps(per_judge))
     (out / "meta.json").write_text(json.dumps({
@@ -255,7 +329,7 @@ def main():
     if not args.dry_run:
         codes_file.write_text(json.dumps(all_codes, ensure_ascii=False, indent=1, sort_keys=True))
         aliases_file.write_text(json.dumps(aliases | new_aliases, ensure_ascii=False, indent=1, sort_keys=True))
-    print(f"{args.name}: {len(new)} questions to judge, {len(new_aliases)} reprints aliased, "
+    print(f"{args.name}: {len(new)} {'parts' if args.parts else 'questions'} to judge, {len(new_aliases)} reprints aliased, "
           f"{judges} judges x {args.sets} sets -> {out}")
     print(f"estimated cost: ~{judges * TOKENS_PER_JUDGE * args.sets / 50 / 1e6:.1f}M tokens (Opus)"
           + ("  [dry run: kody.json / aliasy.json untouched]" if args.dry_run else ""))

@@ -9,7 +9,11 @@ opponent of strength 1 as regularisation). The zero is then moved to the mean of
 panel (data/difficulty/panel.json), so values do not drift as more questions get judged.
 Writes one sidecar per data file:
 
-    data/difficulty/<data file>.json   {id: {logit, pct, pct_etap, n}}
+    data/difficulty/<data file>.json   {id: {logit, pct, pct_etap, n[, cale, czesci]}}
+
+A multi-part task judged part by part (ids "<id>#<n>") gets the mean of its parts as `logit`,
+its whole-task judgement as `cale` and its parts, in order, as `czesci` (each {logit, pct}, pct
+against the pool of whole questions).
 
 See data/difficulty/README.md.
 
@@ -85,11 +89,28 @@ def main():
     zero = st.mean(by_id[q] for q in panel)
     scale = {q: v - zero for q, v in by_id.items()}
     n_by_id = {codes[c]: k for c, k in count.items()}
+
+    # 1-point parts of multi-part tasks ("<id>#<n>", difficulty-prepare.py --parts) leave the
+    # scale as items: a task with all parts judged gets the mean of its parts as its value
+    # (what a pupil loses per point, not the chance of a flawless whole), its whole-task
+    # judgement kept as "cale". Weighting by points then makes a paper's mean the mean over
+    # its parts.
+    parts = defaultdict(dict)
+    for q in [q for q in scale if "#" in q]:
+        qid, i = q.split("#")
+        parts[qid][int(i)] = scale.pop(q)
     # exact reprints (dup) judged once: rankings/aliasy.json maps reprint id -> judged id
     aliases_file = DIFF / "rankings" / "aliasy.json"
     for dup, rep in (json.loads(aliases_file.read_text()) if aliases_file.exists() else {}).items():
         scale[dup] = scale[rep]
         n_by_id[dup] = n_by_id[rep]
+        if rep in parts:
+            parts[dup] = parts[rep]
+    whole = {}
+    for qid, ps in parts.items():
+        if qid in scale and sorted(ps) == list(range(1, len(ps) + 1)):
+            whole[qid] = scale[qid]
+            scale[qid] = st.mean(ps.values())
 
     stage = lambda qid: qid.split("_", 1)[0]
     pool = sorted(scale.values())
@@ -103,6 +124,10 @@ def main():
             "pct": pct(v, pool),
             "pct_etap": pct(v, pools[stage(q)]),
             "n": n_by_id[q],
+            **({"cale": {"logit": round(whole[q], 2), "pct": pct(whole[q], pool)},
+                "czesci": [{"logit": round(parts[q][i], 2), "pct": pct(parts[q][i], pool)}
+                           for i in sorted(parts[q])]}
+               if q in whole else {}),
         }
     for old in DIFF.glob("*.json"):
         if old.name != "panel.json":
@@ -111,7 +136,7 @@ def main():
         if not (ROOT / "data" / "questions" / f"{stem}.json").exists():
             raise SystemExit(f"no data file for {stem}")
         (DIFF / f"{stem}.json").write_text(json.dumps(entries, ensure_ascii=False, indent=1, sort_keys=True) + "\n")
-    print(f"v{VERSION}: {len(judges)} judges, {len(p)} pairs, {len(scale)} questions, "
+    print(f"v{VERSION}: {len(judges)} judges, {len(p)} pairs, {len(scale)} questions ({len(whole)} split into parts), "
           f"{len(per_file)} sidecars; zero = panel mean ({len(panel)} questions)")
 
 

@@ -1,86 +1,230 @@
 {
  "rejonowy_2023-2024_swietokrzyskie_q1": {
-  "logit": -2.79,
-  "n": 40,
-  "pct": 0.236,
-  "pct_etap": 0.255
+  "logit": -2.69,
+  "n": 44,
+  "pct": 0.269,
+  "pct_etap": 0.287
  },
  "rejonowy_2023-2024_swietokrzyskie_q10": {
-  "logit": -2.13,
+  "cale": {
+   "logit": -2.18,
+   "pct": 0.318
+  },
+  "czesci": [
+   {
+    "logit": -5.26,
+    "pct": 0.082
+   },
+   {
+    "logit": -3.81,
+    "pct": 0.172
+   },
+   {
+    "logit": -5.58,
+    "pct": 0.069
+   }
+  ],
+  "logit": -4.88,
   "n": 36,
-  "pct": 0.29,
-  "pct_etap": 0.304
+  "pct": 0.102,
+  "pct_etap": 0.118
  },
  "rejonowy_2023-2024_swietokrzyskie_q11": {
-  "logit": 5.85,
+  "cale": {
+   "logit": 5.9,
+   "pct": 0.939
+  },
+  "czesci": [
+   {
+    "logit": 3.07,
+    "pct": 0.805
+   },
+   {
+    "logit": 3.34,
+    "pct": 0.823
+   },
+   {
+    "logit": 4.71,
+    "pct": 0.892
+   }
+  ],
+  "logit": 3.71,
   "n": 44,
-  "pct": 0.928,
-  "pct_etap": 0.93
+  "pct": 0.84,
+  "pct_etap": 0.845
  },
  "rejonowy_2023-2024_swietokrzyskie_q12": {
-  "logit": 2.0,
-  "n": 44,
-  "pct": 0.686,
-  "pct_etap": 0.7
- },
- "rejonowy_2023-2024_swietokrzyskie_q13": {
-  "logit": 2.32,
-  "n": 40,
-  "pct": 0.712,
-  "pct_etap": 0.724
- },
- "rejonowy_2023-2024_swietokrzyskie_q14": {
-  "logit": -1.28,
-  "n": 40,
-  "pct": 0.368,
+  "cale": {
+   "logit": 1.93,
+   "pct": 0.724
+  },
+  "czesci": [
+   {
+    "logit": -2.7,
+    "pct": 0.269
+   },
+   {
+    "logit": -1.34,
+    "pct": 0.402
+   },
+   {
+    "logit": -1.06,
+    "pct": 0.429
+   }
+  ],
+  "logit": -1.7,
+  "n": 48,
+  "pct": 0.365,
   "pct_etap": 0.383
  },
- "rejonowy_2023-2024_swietokrzyskie_q2": {
-  "logit": 0.12,
+ "rejonowy_2023-2024_swietokrzyskie_q13": {
+  "cale": {
+   "logit": 2.31,
+   "pct": 0.753
+  },
+  "czesci": [
+   {
+    "logit": -2.87,
+    "pct": 0.253
+   },
+   {
+    "logit": 1.09,
+    "pct": 0.647
+   },
+   {
+    "logit": 1.72,
+    "pct": 0.706
+   }
+  ],
+  "logit": -0.02,
   "n": 40,
-  "pct": 0.508,
-  "pct_etap": 0.524
+  "pct": 0.539,
+  "pct_etap": 0.557
+ },
+ "rejonowy_2023-2024_swietokrzyskie_q14": {
+  "cale": {
+   "logit": -1.24,
+   "pct": 0.412
+  },
+  "czesci": [
+   {
+    "logit": -4.07,
+    "pct": 0.151
+   },
+   {
+    "logit": -4.25,
+    "pct": 0.139
+   },
+   {
+    "logit": -2.05,
+    "pct": 0.33
+   }
+  ],
+  "logit": -3.46,
+  "n": 48,
+  "pct": 0.202,
+  "pct_etap": 0.218
+ },
+ "rejonowy_2023-2024_swietokrzyskie_q2": {
+  "logit": 0.35,
+  "n": 44,
+  "pct": 0.578,
+  "pct_etap": 0.598
  },
  "rejonowy_2023-2024_swietokrzyskie_q3": {
   "logit": -3.31,
   "n": 40,
-  "pct": 0.195,
-  "pct_etap": 0.21
+  "pct": 0.214,
+  "pct_etap": 0.23
  },
  "rejonowy_2023-2024_swietokrzyskie_q4": {
-  "logit": -3.05,
-  "n": 44,
-  "pct": 0.214,
-  "pct_etap": 0.232
+  "logit": -3.16,
+  "n": 48,
+  "pct": 0.229,
+  "pct_etap": 0.249
  },
  "rejonowy_2023-2024_swietokrzyskie_q5": {
-  "logit": -2.92,
+  "logit": -2.94,
   "n": 44,
-  "pct": 0.225,
-  "pct_etap": 0.241
+  "pct": 0.248,
+  "pct_etap": 0.268
  },
  "rejonowy_2023-2024_swietokrzyskie_q6": {
-  "logit": -3.66,
-  "n": 40,
-  "pct": 0.166,
-  "pct_etap": 0.185
+  "logit": -3.5,
+  "n": 44,
+  "pct": 0.199,
+  "pct_etap": 0.214
  },
  "rejonowy_2023-2024_swietokrzyskie_q7": {
-  "logit": 2.82,
-  "n": 44,
-  "pct": 0.751,
-  "pct_etap": 0.767
+  "cale": {
+   "logit": 2.92,
+   "pct": 0.796
+  },
+  "czesci": [
+   {
+    "logit": 0.05,
+    "pct": 0.548
+   },
+   {
+    "logit": -0.63,
+    "pct": 0.474
+   },
+   {
+    "logit": 2.18,
+    "pct": 0.744
+   }
+  ],
+  "logit": 0.53,
+  "n": 48,
+  "pct": 0.597,
+  "pct_etap": 0.616
  },
  "rejonowy_2023-2024_swietokrzyskie_q8": {
-  "logit": 3.8,
+  "cale": {
+   "logit": 3.82,
+   "pct": 0.847
+  },
+  "czesci": [
+   {
+    "logit": -4.33,
+    "pct": 0.135
+   },
+   {
+    "logit": -2.2,
+    "pct": 0.316
+   },
+   {
+    "logit": 1.61,
+    "pct": 0.696
+   }
+  ],
+  "logit": -1.64,
   "n": 44,
-  "pct": 0.82,
-  "pct_etap": 0.827
+  "pct": 0.371,
+  "pct_etap": 0.388
  },
  "rejonowy_2023-2024_swietokrzyskie_q9": {
-  "logit": 2.18,
+  "cale": {
+   "logit": 2.19,
+   "pct": 0.744
+  },
+  "czesci": [
+   {
+    "logit": -1.23,
+    "pct": 0.412
+   },
+   {
+    "logit": -1.64,
+    "pct": 0.371
+   },
+   {
+    "logit": 0.27,
+    "pct": 0.57
+   }
+  ],
+  "logit": -0.87,
   "n": 44,
-  "pct": 0.7,
-  "pct_etap": 0.714
+  "pct": 0.45,
+  "pct_etap": 0.47
  }
 }

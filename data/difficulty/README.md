@@ -9,12 +9,16 @@ jedna skala (model Bradleya–Terry'ego). Jeden plik na arkusz, tak samo nazwany
 { "<question id>": { "logit": 1.23, "pct": 0.71, "pct_etap": 0.68, "n": 48 } }
 ```
 
+Zadanie ocenione po częściach (niżej) ma dodatkowo `cale` i `czesci`.
+
 | pole | znaczenie | w shardzie |
 |------|-----------|------------|
 | `logit` | pozycja na skali; **0 = średnia panelu odniesienia** (niżej) | `trud` |
 | `pct` | jaka część ocenionych zadań jest łatwiejsza (0..1) | `trud_pct` |
 | `pct_etap` | to samo w obrębie etapu (szkolny / rejonowy / wojewódzki) | `trud_pct_etap` |
 | `n` | w ilu porównaniach parami zadanie brało udział | `trud_n` |
+| `cale` | `{logit, pct}` oceny całego zadania — tylko przy zadaniach ocenionych po częściach | `trud_cale` |
+| `czesci` | `[{logit, pct}, …]` kolejnych części po 1 pkt; `pct` względem puli całych zadań | `trud_czesci` |
 
 Brak wpisu = **nieocenione**, nie „łatwe”.
 
@@ -28,6 +32,30 @@ Kryterium sędziów: które zadanie silny, dobrze przygotowany uczeń kl. 7–8 
 wszystkich trzech etapów, cały arkusz 20 zadań w 90 minut, bez kalkulatora) najczęściej
 rozwiąże niepełnie — brak pomysłu, pułapkowy rachunek, haczyk, wymóg uzasadnienia.
 Liczba punktów zadania nie jest kryterium.
+
+## Zadania wieloczęściowe
+
+Kryterium („czy uczeń zdobędzie komplet punktów”) karze samą liczbę części: P/F z 2 zdaniami
+wychodziło średnio na 54. percentyl, z 4 — na 80., z 5 — na 88.; krzyżówki śląskie za 20+ pkt
+na 99. Średnia arkusza ważona punktami liczyła to podwójnie (krzyżówka = 1/3 punktów arkusza).
+
+Dlatego zadania, w których **każdy punkt to osobna część**, ocenia się po częściach
+(`difficulty-prepare.py --parts`): P/F z tyloma zdaniami, ile punktów (i kluczem P/F na każde),
+oraz zadania otwarte, których treść to lista z jednym `<li>` na punkt, a klucz dzieli się na tyle
+samo odpowiedzi (krzyżówki, luki, „a) … g)”). Część = wspólna treść + jedno zdanie / hasło /
+luka, 1 pkt, id `<id zadania>#<n>`; polecenie sędziów bez zmian. Część trafia na tę samą skalę
+co zadania (zdanie P/F wypada średnio −1,5, zadanie zamknięte za 1 pkt −1,9), ale nie do puli
+percentyli. `logit` zadania = **średnia jego części** (ile punktów uczeń traci, nie czy zrobi
+całość bezbłędnie), `cale` = ocena całości, `pct` liczone z tej średniej — więc ważona punktami
+średnia arkusza jest średnią po częściach, a kwintyle filtra Trudność zostają równe. Zero skali
+nadal wyznacza panel (z ocen całych zadań).
+
+Skutek: 623 zadania (545 P/F, 78 list), 2243 części. P/F z poziomu 4–5 spadają zwykle na 1–3,
+krzyżówki na 1; arkusze śląskie z krzyżówką — z ~0,85 na ~0,1–0,45 wśród arkuszy etapu.
+Pilot (2026-11-23, 27 zadań, 194 części, 8 sędziów): rzetelność części 0,96.
+
+Nie dzielone: P/F z inną liczbą zdań niż punktów (np. 3 zdania za 2 pkt — punktacja nieliniowa),
+zadania otwarte bez listy części (dowody, zadania tekstowe za kilka punktów).
 
 ## Punkt zero: panel odniesienia
 
@@ -85,6 +113,9 @@ repo). Shardy muszą być zbudowane (`cd browser && node build.mjs`), bo przygot
    python3 dev/scripts/difficulty-prepare.py --name test --stage wojewodzki --limit 40 --sets 10 --dry-run
    ```
 
+   Nowe arkusze: po przebiegu całych zadań drugi przebieg z `--parts` (te same filtry) ocenia
+   części zadań wieloczęściowych — zob. „Zadania wieloczęściowe”.
+
    Filtry: `--stage` (wielokrotnie), `--woj` / `--exclude-woj`, `--from-year`, `--limit`.
    `--dry-run` nie rusza `kody.json` / `aliasy.json` (tylko do podejrzenia plików).
 
@@ -127,6 +158,8 @@ zadania) zajęło 13 minut i 11,1 mln tokenów. Bank jest oceniony w całości �
 | 2026-11-21 | rejonowe z całego kraju (bez wielkopolskich), 4 nowe + 1 kotwica w piątce | 99 | 2463 (+34 przedruki) |
 | 2026-11-21 | wojewódzkie z całego kraju (skrypty z „Jak ocenić kolejne zadania”) | 98 | 2441 (+74 przedruki) |
 | 2026-11-21 | szkolne z całego kraju | 79 | 1974 (+69 przedruków) |
+| 2026-11-23 | pilot części (kody przepisane na Z7513–Z7706) | 8 | 194 części |
+| 2026-11-23 | części zadań wieloczęściowych, cały kraj (`--parts`) | 82 | 2046 części |
 
 Razem 7689 zadań — cały bank poza anulowanymi (w tym 177 przedruków z wynikiem przeniesionym
 z oryginału, `rankings/aliasy.json`), 154 160 porównań parami, 308 sędziów. Rzetelność (połówki
@@ -137,5 +170,8 @@ zadania na miejscu: r = 0,993 / 0,997 / 0,999, przesunięcie średnio 0,04 / 0,0
 
 Pokrycie: wszystkie nieanulowane zadania banku (każde ma klucz albo potwierdzoną odpowiedź
 modelu).
+Przebiegi części: rzetelność 0,96 (pilot) i 0,94; zadania już na skali r = 0,999, przesunięcie
+0,00.
+
 Zgodność z oficjalnymi wynikami (jedyny dostępny rok, 2024/25): rejonowy i wojewódzki
 2024/25 — najłatwiejsze w swoich etapach i według skali, i według odsetka zakwalifikowanych.
