@@ -7,6 +7,7 @@ const {
   facetCounts,
   allFacetCounts,
   progressStatus,
+  noteValues,
   progressDate,
   difficultyLevel,
   encodeHash,
@@ -149,6 +150,16 @@ assert.deepStrictEqual(decodeHash(encodeHash({ bogus: ["x"] })), { bogus: ["x"] 
 // empty object -> empty string -> empty object
 assert.strictEqual(encodeHash({}), "");
 assert.deepStrictEqual(decodeHash(""), {});
+
+// --- noteValues: "notatka" for any note (text or tags), then the tags; nothing otherwise
+assert.deepStrictEqual(noteValues(undefined), []);
+assert.deepStrictEqual(noteValues({ s: "zrob", d: "x" }), []);
+assert.deepStrictEqual(noteValues({ n: "tekst" }), ["notatka"]);
+assert.deepStrictEqual(noteValues({ s: "blad", t: ["tresc", "rachunek"] }), [
+  "notatka",
+  "tresc",
+  "rachunek"
+]);
 
 // --- progressStatus: own mark > duplicate's mark ('blad' outranking 'zrob') > 'nie'.
 // q.dup carries the full cluster, self included — self is skipped (no own mark = checked first).

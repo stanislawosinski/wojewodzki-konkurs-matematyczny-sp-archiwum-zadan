@@ -171,6 +171,14 @@
     return s;
   }
 
+  // "Notatka" facet values of one question's own progress record: its note tags, plus
+  // "notatka" when it has any note at all (text or tags). A twin's note doesn't carry over —
+  // the note describes one attempt, not the question.
+  //   rec = {n?: string, t?: string[]} | undefined  ->  ['notatka', ...t] | []
+  function noteValues(rec) {
+    return rec?.n || rec?.t?.length ? ["notatka", ...(rec.t || [])] : [];
+  }
+
   // Date ('YYYY-MM-DD') behind that status, for the newest-first Postęp sort: the own mark's
   // date, else the newest among the marked duplicates (so a twin sorts beside the original);
   // '' when unmarked.
@@ -220,6 +228,7 @@
     facetCounts,
     allFacetCounts,
     progressStatus,
+    noteValues,
     progressDate,
     difficultyLevel,
     encodeHash,

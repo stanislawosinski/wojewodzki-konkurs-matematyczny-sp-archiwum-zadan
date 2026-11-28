@@ -246,6 +246,9 @@ const FACET_INFO = {
     blad: "Zadania oznaczone ✗ — zrobione z błędem, warte ponownego podejścia.",
     nie: "Zadania bez oznaczenia ✓/✗."
   },
+  uwagi: {
+    _: "Twoje notatki do zadań (✎ przy zadaniu): z notatką albo z zaznaczoną sytuacją, np. „błąd rachunkowy” czy „do powtórki”. Kilka zaznaczonych = którakolwiek. Zapisane w tej przeglądarce, jak oznaczenia ✓/✗; na liście są tylko sytuacje, które już się pojawiły."
+  },
   haczyk: {
     _: "Zadania z haczykiem: cechą treści lub odpowiedzi, na której traci punkt nawet uczeń, który zna potrzebną matematykę — przez czytanie, przeoczony warunek albo znaną pułapkę. Ocenę wydała AI. Przy zadaniu jest 🪤/⚠️; kliknięcie pokazuje, na czym polega haczyk (bez wyniku). Na razie tylko etap szkolny.",
     3: "Łapie nawet ucznia, który zna metodę i liczy uważnie — pułapka siedzi w treści, warunku albo pojęciu.",
@@ -308,6 +311,17 @@ const FACETS = [
     values: q => [Facets.progressStatus(q.hash, q.dup, progressMarks)],
     order: ["zrob", "blad", "nie"],
     labelFor: v => PROG_LABELS[v] || v
+  },
+  {
+    key: "uwagi",
+    label: "Notatka",
+
+    // the note tags of the user's own notes (device state like Postęp; INDEX slice rebuilt
+    // with it); only the tags in use are listed, see rebuildProgressIndex
+    values: q => Facets.noteValues(progressMarks.get(q.hash)),
+    order: ["notatka", ...Object.keys(NOTE_TAG_LABEL)],
+    labelFor: v => (v === "notatka" ? "z notatką" : NOTE_TAG_LABEL[v] || v),
+    groupOf: v => NOTE_TAGS.find(([, tags]) => tags.some(([id]) => id === v))?.[0]
   },
   { key: "topic", label: "Temat", values: q => q.topics || [] },
   { key: "etap", label: "Etap", values: q => [q.stage], order: STAGES },

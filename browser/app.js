@@ -930,6 +930,16 @@ function closeNotePop(save = true) {
     btn.hidden = !progressMarks.has(h);
     btn.title = noteTitle(progressMarks.get(h));
   }
+
+  // the Notatka facet indexes the notes: with it active the question may enter or leave the
+  // view (re-render); otherwise only its counts move
+  rebuildProgressIndex();
+  if (selections.uwagi.size) {
+    update();
+    return;
+  }
+  const c = lastCountArgs;
+  refreshFacetCounts(c.countSel, c.countGate, c.andKeys, c.countBase);
 }
 
 // the note's checkboxes, one fieldset per NOTE_TAGS group (filled in openNotePop), and its
@@ -1480,6 +1490,7 @@ function init(data) {
   rebuildProgressIndex(); // re-derive the Postęp slice with all three buckets seeded
   universe = new Set(Object.keys(byHash));
   buildFacetUI();
+  syncNoteFacetRows(); // the Notatka rows in use: buildFacetUI made them all
   topicSearchEl = facetsEl.querySelector(".topic-search");
   topicCountEl = facetsEl.querySelector(".topic-count");
 

@@ -216,15 +216,48 @@ function buildIndexFromData() {
   return idx;
 }
 
-// The Postęp facet indexes device state (progressMarks), not the data, so its INDEX slice
-// is recomputed after every mark change — the rest of INDEX stays static per session.
-// Seeding all three buckets (even empty) keeps every checkbox present from the first render.
+// The Postęp and Notatka facets index device state (progressMarks), not the data, so their
+// INDEX slices are recomputed after every mark or note change — the rest of INDEX stays
+// static per session. Seeding every bucket (even empty) keeps every checkbox present from
+// the first render; the Notatka rows of tags nobody has used yet are hidden instead (the
+// facet itself too, until there is a first note), unless still ticked.
 function rebuildProgressIndex() {
-  const f = FACETS.find(x => x.key === "post");
+  const post = FACETS.find(x => x.key === "post"),
+    uwagi = FACETS.find(x => x.key === "uwagi");
   INDEX.post = { zrob: [], blad: [], nie: [] };
+  INDEX.uwagi = Object.fromEntries(uwagi.order.map(v => [v, []]));
   for (const q of DATA) {
-    INDEX.post[f.values(q)[0]].push(q.hash);
+    INDEX.post[post.values(q)[0]].push(q.hash);
+    for (const v of uwagi.values(q)) {
+      INDEX.uwagi[v]?.push(q.hash);
+    }
   }
+  syncNoteFacetRows();
+}
+
+// show the Notatka rows in use (or ticked), each group head only above a shown row, and the
+// facet only once there is a note; a no-op before buildFacetUI has made the rows
+function syncNoteFacetRows() {
+  const box = facetsEl.querySelector('.facet[data-facet="uwagi"]');
+  if (!box) {
+    return;
+  }
+  let head = null,
+    shown = false;
+  for (const li of box.querySelectorAll(".facet-list > li")) {
+    if (li.classList.contains("facet-group")) {
+      head = li;
+      head.hidden = true;
+      continue;
+    }
+    const v = li.querySelector("input").value;
+    li.hidden = !INDEX.uwagi[v].length && !selections.uwagi.has(v);
+    if (!li.hidden && head) {
+      head.hidden = false;
+    }
+    shown ||= !li.hidden;
+  }
+  box.hidden = !shown;
 }
 
 // the hashes of the print-selected questions, in original document order

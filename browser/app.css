@@ -2119,6 +2119,13 @@ select {
   align-items: baseline;
   gap: 0.15rem;
 }
+/* Notatka: the note's group names ("Co poszło nie tak") above their rows */
+.facet-group {
+  margin: 0.35rem 0 0.1rem;
+  font-size: var(--fs-sm);
+  color: #888;
+  list-style: none;
+}
 .facet-opt label {
   flex: 1 1 auto;
   min-width: 0;

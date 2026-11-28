@@ -138,6 +138,36 @@ const infoIcon = t =>
     ? ` <button type="button" class="info-i" aria-label="Wyjaśnienie" data-info="${esc(t)}">ⓘ</button>`
     : "";
 
+// a non-topic facet's checkbox rows (their count spans registered in countSpans)
+function facetList(f, info) {
+  const ul = document.createElement("ul");
+  ul.className = "facet-list";
+  let group;
+  for (const entry of facetEntries(f, Object.keys(INDEX[f.key] || {}))) {
+    const v = entry.value,
+      label = f.labelFor ? f.labelFor(v) : v,
+      li = document.createElement("li");
+
+    // a facet with groups (Notatka) gets a small head above each group's first row
+    const g = f.groupOf?.(v);
+    if (g && g !== group) {
+      const head = document.createElement("li");
+      head.className = "facet-group";
+      head.textContent = g;
+      ul.append(head);
+    }
+    group = g;
+    li.className = "facet-opt";
+    li.innerHTML =
+      `<label><input type="checkbox" value="${esc(v)}">` +
+      `<span class="opt-l">${esc(label)}</span><span class="opt-c"></span></label>` +
+      infoIcon(info[v]); // ⓘ sits outside the label so clicking it never toggles the checkbox
+    countSpans[f.key][v] = li.querySelector(".opt-c");
+    ul.append(li);
+  }
+  return ul;
+}
+
 function buildFacetUI() {
   for (const f of FACETS) {
     countSpans[f.key] = {};
@@ -164,21 +194,7 @@ function buildFacetUI() {
           `</span>`
         : "";
     box.innerHTML = `<div class="facet-h">${esc(f.label)}${infoIcon(info._)}${actions}</div>`;
-    const ul = document.createElement("ul");
-    ul.className = "facet-list";
-    for (const entry of facetEntries(f, Object.keys(INDEX[f.key] || {}))) {
-      const v = entry.value,
-        label = f.labelFor ? f.labelFor(v) : v,
-        li = document.createElement("li");
-      li.className = "facet-opt";
-      li.innerHTML =
-        `<label><input type="checkbox" value="${esc(v)}">` +
-        `<span class="opt-l">${esc(label)}</span><span class="opt-c"></span></label>` +
-        infoIcon(info[v]); // ⓘ sits outside the label so clicking it never toggles the checkbox
-      countSpans[f.key][v] = li.querySelector(".opt-c");
-      ul.append(li);
-    }
-    box.append(ul);
+    box.append(facetList(f, info));
     facetsEl.append(box);
   }
 }
