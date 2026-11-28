@@ -168,6 +168,23 @@
       .sort((a, b) => b.pct - a.pct);
   }
 
+  // The same rows for single topics (a category's leaves, unfolded under it on Działy); a
+  // topic without judged questions in `qs` is left out.
+  function leafRows(qs, leaves) {
+    return leaves
+      .map(topic => {
+        const list = qs.filter(q => judged(q) && (q.topics || []).includes(topic));
+        return {
+          topic,
+          n: list.length,
+          levels: levelCounts(list),
+          pct: mean(list.map(q => q.trud_pct))
+        };
+      })
+      .filter(r => r.n)
+      .sort((a, b) => b.pct - a.pct);
+  }
+
   // ✓/✗/unmarked per level, from the caller's status function (Facets.progressStatus bound to
   // the device's marks) — the "Postępy" view
   function progressByLevel(qs, statusOf) {
@@ -181,5 +198,15 @@
     return rows;
   }
 
-  return { papers, questionScale, grid, byWoj, topicRows, progressByLevel, levelCounts, rankAmong };
+  return {
+    papers,
+    questionScale,
+    grid,
+    byWoj,
+    topicRows,
+    leafRows,
+    progressByLevel,
+    levelCounts,
+    rankAmong
+  };
 });

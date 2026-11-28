@@ -30,6 +30,11 @@ const STATS_TABS = [
     '<path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" d="M1.5 3.5 5.5 2l5 2 4-1.5v10l-4 1.5-5-2-4 1.5zM5.5 2v10M10.5 4v10"/>'
   ],
   [
+    "etapy",
+    "Etapy",
+    '<path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" d="M1.5 14h4.25v-4.25h4.25V5.5h4.5"/>'
+  ],
+  [
     "dzialy",
     "Działy",
     '<rect x="1.5" y="2" width="13" height="3" rx="1" fill="currentColor"/><rect x="1.5" y="6.5" width="9.5" height="3" rx="1" fill="currentColor"/><rect x="1.5" y="11" width="6" height="3" rx="1" fill="currentColor"/>'
@@ -41,29 +46,31 @@ const STATS_TABS = [
   ]
 ];
 
-// official two-letter voivodeship codes, the labels on the Mapa tab (outlines: polska.js)
-const WOJ_CODES = {
-  zachodniopomorskie: "ZP",
-  pomorskie: "PM",
-  "warminsko-mazurskie": "WN",
-  podlaskie: "PD",
-  lubuskie: "LB",
-  wielkopolskie: "WP",
-  "kujawsko-pomorskie": "KP",
-  mazowieckie: "MZ",
-  dolnoslaskie: "DS",
-  lodzkie: "LD",
-  swietokrzyskie: "SK",
-  lubelskie: "LU",
-  opolskie: "OP",
-  slaskie: "SL",
-  malopolskie: "MA",
-  podkarpackie: "PK"
+// voivodeship names on the Mapa tab, [label inside the region, full name for the ranking]:
+// the data keys have no diacritics, and the long double names are cut to fit their region
+// (outlines: polska.js)
+const WOJ_NAMES = {
+  zachodniopomorskie: ["zach.-pom.", "zachodniopomorskie"],
+  pomorskie: ["pomorskie", "pomorskie"],
+  "warminsko-mazurskie": ["warm.-maz.", "warmińsko-mazurskie"],
+  podlaskie: ["podlaskie", "podlaskie"],
+  lubuskie: ["lubuskie", "lubuskie"],
+  wielkopolskie: ["wielkopolskie", "wielkopolskie"],
+  "kujawsko-pomorskie": ["kuj.-pom.", "kujawsko-pomorskie"],
+  mazowieckie: ["mazowieckie", "mazowieckie"],
+  dolnoslaskie: ["dolnośląskie", "dolnośląskie"],
+  lodzkie: ["łódzkie", "łódzkie"],
+  swietokrzyskie: ["świętokrz.", "świętokrzyskie"],
+  lubelskie: ["lubelskie", "lubelskie"],
+  opolskie: ["opolskie", "opolskie"],
+  slaskie: ["śląskie", "śląskie"],
+  malopolskie: ["małopolskie", "małopolskie"],
+  podkarpackie: ["podkarp.", "podkarpackie"]
 };
 
 // in-memory detail state (stage per tab, opened cell, map years): survives switching to the list and
 // back within a session, not a reload; the tab itself is statsTab (URL)
-const statsUi = { stage: null, mapStage: null, cell: null, from: null, to: null };
+const statsUi = { stage: null, mapStage: null, cell: null, from: null, to: null, openCat: null };
 
 // papers over the whole bank: the fixed yardstick for "harder than X% of papers"
 let bankPapersCache = null;
@@ -86,11 +93,12 @@ const pct = x => `${Math.round(x * 100)}%`;
 // p = bankScale(logit), the question percentile; the level colours --lv1..5 sit at the middle
 // of their quintiles (10, 30, … 90%) and p in between is mixed from the two nearest, so a
 // paper as hard as an average "trudne" question is exactly --lv4, in either theme.
-function levelFill(p) {
+function levelColor(p) {
   const x = Math.max(0, Math.min(4, (p - 0.1) / 0.2));
   const i = Math.min(3, Math.floor(x));
-  return `fill:color-mix(in oklch, var(--lv${i + 2}) ${Math.round((x - i) * 100)}%, var(--lv${i + 1}))`;
+  return `color-mix(in oklch, var(--lv${i + 2}) ${Math.round((x - i) * 100)}%, var(--lv${i + 1}))`;
 }
+const levelFill = p => `fill:${levelColor(p)}`;
 
 // the colour in words: "średnio tak trudny jak zadanie z poziomu „trudne”"
 const levelWords = (w, adj = "trudny") =>
@@ -118,15 +126,6 @@ function pickStage(key, options, dflt) {
   }
   return statsUi[key];
 }
-
-// the stage switch of one tab; stages are never mixed in one colour
-const stageTabsHtml = (key, options) =>
-  `<div class="viewseg st-seg" role="group" aria-label="Etap">${options
-    .map(
-      s =>
-        `<button type="button" data-stage="${s}" data-key="${key}"${s === statsUi[key] ? ' aria-pressed="true"' : ""}>${STAGE_NAMES[s]}</button>`
-    )
-    .join("")}</div>`;
 
 const legendHtml = (lo, hi, extra = "") =>
   `<div class="st-legend"><span>${lo}</span><span class="st-ramp" aria-hidden="true"></span><span>${hi}</span>` +
@@ -156,21 +155,16 @@ function scaleLegendHtml(items, info) {
 }
 
 // --- Arkusze: voivodeship × year grid for one stage; a hovered cell's profile shows below --
-// the same choice as plain radio buttons, for the Arkusze side column; the click delegate
-// sees the input's data-stage (a click on the label is forwarded to its input)
-const stageRadiosHtml = (key, options) =>
-  `<fieldset class="st-radios"><legend>Etap</legend>${options
+// the stage choice as plain radio buttons: upright in the Arkusze side column, in one line on
+// Mapa; the click delegate sees the input's data-stage (a click on the label is forwarded to
+// its input)
+const stageRadiosHtml = (key, options, row = false) =>
+  `<fieldset class="st-radios${row ? " st-radios-row" : ""}"><legend>Etap</legend>${options
     .map(
       s =>
         `<label><input type="radio" name="st-${key}" data-stage="${s}" data-key="${key}"${s === statsUi[key] ? " checked" : ""}> ${STAGE_NAMES[s]}</label>`
     )
     .join("")}</fieldset>`;
-
-// the default stage of a tab: the one with the most papers in the view
-const busiestStage = (ps, stages) => {
-  const count = s => ps.filter(p => p.stage === s).length;
-  return [...stages].sort((a, b) => count(b) - count(a))[0];
-};
 
 function gridHtml(ps) {
   const stages = stagesIn(ps);
@@ -305,11 +299,10 @@ function profileHtml(ps, cell) {
       // header, rank under it, then the bars with the level list beside them
       return (
         `<h3>${esc(p.woj)} · ${esc(p.year)} · etap ${esc(STAGE_NAMES[p.stage])}${p.school === "gimnazjum" ? " · gimnazjum" : ""}<span class="st-sub"> · ${p.qs.length} ${pluralQuestions(p.qs.length)}, ${p.points} pkt${estMin ? `, ≈${fmtMin(estMin)}` : ""}</span></h3>` +
-        `<p class="st-rank">Trudniejszy niż ${pct(Difficulty.rankAmong(p.w, bankWs))} arkuszy etapu ${esc(STAGE_GENITIVE[p.stage])} w archiwum</p>` +
+        `<p class="st-rank">Trudniejszy niż ${pct(Difficulty.rankAmong(p.w, bankWs))} arkuszy etapu ${esc(STAGE_GENITIVE[p.stage])} w archiwum · <button type="button" class="st-link" data-open="${esc(p.key)}">Pokaż ten arkusz</button></p>` +
         `<div class="st-paper">${paperBarsHtml(p)}<div class="st-facts">` +
         levelListHtml(p.levels) +
         viewNote +
-        `<button type="button" class="st-open" data-open="${esc(p.key)}">Pokaż ten arkusz</button>` +
         "</div></div>"
       );
     })
@@ -330,12 +323,28 @@ const profilePanelHtml = ps =>
 const HOVER_MS = 150;
 let hoverTimer = 0;
 function onCellHover(e) {
+  const woj = e.target.closest("[data-woj]")?.dataset.woj;
+  mapHighlight(woj && statsBody.querySelector(`.st-woj[data-woj="${CSS.escape(woj)}"]`));
   const t = e.target.closest("[data-cell]");
   clearTimeout(hoverTimer);
   if (!t || t.dataset.cell === statsUi.cell) {
     return;
   }
   hoverTimer = setTimeout(() => showProfile(t.dataset.cell), HOVER_MS);
+}
+
+// A region's hover outline is a copy of its path drawn above all regions: on the region itself
+// half of the stroke along each shared border would sit under the neighbour painted after it.
+function mapHighlight(woj) {
+  const hl = statsBody.querySelector(".st-woj-hl");
+  if (!hl) {
+    return;
+  }
+  if (woj) {
+    hl.setAttribute("d", woj.getAttribute("d"));
+  } else {
+    hl.removeAttribute("d");
+  }
 }
 function showProfile(cell) {
   statsUi.cell = cell;
@@ -401,62 +410,302 @@ function mapHtml(ps) {
   if (!stages.length) {
     return '<p class="st-empty">Brak ocenionych zadań w tym widoku.</p>';
   }
-  const stage = pickStage("mapStage", stages, busiestStage(ps, stages));
+  const stage = pickStage("mapStage", stages, stages[0]); // szkolny, as on Arkusze
   const years = [
     ...new Set(ps.filter(p => p.stage === stage && p.w != null).map(p => p.year))
   ].sort();
+  return (
+    `<div class="st-controls">${stageRadiosHtml("mapStage", stages, true)}${yearSliderHtml(years)}</div>` +
+    mapRowHtml(ps, stage) +
+    legendHtml("łatwe", "trudne") +
+    `<p class="st-note">Kolor województwa: średnia trudność wszystkich jego zadań z tego etapu w wybranych latach, ważona punktami, w tej samej skali co poziomy trudności zadań i kolory arkuszy.</p>`
+  );
+}
 
-  // default window 2019/20 onwards: from then on (almost) every voivodeship is in the bank
+// the map with its ranking for statsUi's years: redrawn on its own while the year slider moves
+function mapRowHtml(ps, stage) {
+  const rows = new Map(
+    Difficulty.byWoj(ps, stage, statsUi.from, statsUi.to, bankPapers()).map(r => [r.woj, r])
+  );
+  const skewed = yearSkew(ps, stage, rows);
+  return `<div class="st-maprow">${mapSvg(rows, skewed)}<div class="st-rank-col">${mapRankHtml(rows, skewed)}${skewWarnHtml(skewed)}</div></div>`;
+}
+
+// The year window shared by Mapa and Etapy (statsUi.from / to), kept inside the tab's years.
+// Default 2019/20 onwards: from then on (almost) every voivodeship is in the bank.
+function yearSliderHtml(years) {
   if (!years.includes(statsUi.from)) {
     statsUi.from = years.find(y => y >= "2019/2020") || years[0];
   }
   if (!years.includes(statsUi.to) || statsUi.to < statsUi.from) {
     statsUi.to = years[years.length - 1];
   }
-  const opts = sel =>
-    years.map(y => `<option${y === sel ? " selected" : ""}>${esc(y)}</option>`).join("");
-  const rows = new Map(
-    Difficulty.byWoj(ps, stage, statsUi.from, statsUi.to, bankPapers()).map(r => [r.woj, r])
-  );
+  const fi = years.indexOf(statsUi.from),
+    ti = years.indexOf(statsUi.to);
+  const last = years.length - 1 || 1;
   return (
-    stageTabsHtml("mapStage", stages) +
-    `<div class="st-range">Lata: <select data-range="from" aria-label="Od roku">${opts(statsUi.from)}</select> – <select data-range="to" aria-label="Do roku">${opts(statsUi.to)}</select></div>` +
-    mapSvg(rows) +
-    legendHtml("łatwe", "trudne") +
-    `<p class="st-note">Kolor województwa: średnia trudność wszystkich jego zadań z tego etapu w wybranych latach, ważona punktami, w tej samej skali co poziomy trudności zadań i kolory arkuszy. Miejsce na tle innych województw pokazuje podpowiedź. Porównuj te same lata: archiwum obejmuje 2 województwa w 2009/10, a 15–16 dopiero od 2019/20. Kliknij województwo, aby zawęzić do niego filtry.</p>`
+    `<div class="st-range"><span><span class="st-range-head">Lata</span> <span class="st-range-val">${esc(yearsLabel(statsUi.from, statsUi.to))}</span></span>` +
+    `<span class="st-dual${fromOnTop(fi, ti, last) ? " from-top" : ""}" data-years="${esc(years.join(","))}" style="--a:${fi / last};--b:${ti / last}">` +
+    `<input type="range" data-range="from" min="0" max="${years.length - 1}" value="${fi}" aria-label="Od roku">` +
+    `<input type="range" data-range="to" min="0" max="${years.length - 1}" value="${ti}" aria-label="Do roku"></span></div>`
   );
 }
 
+// Which thumb takes the pointer when the two meet: the one that can still move. At the right
+// end only "from" can (leftwards), at the left end only "to"; in between, whichever has more
+// room on its side.
+const fromOnTop = (fi, ti, last) => fi === ti && fi > last / 2;
+
+// "2019/2020" … "2025/2026" → "2019/20 – 2025/26"
+const yearsLabel = (from, to) => {
+  const short = y => y.replace(/^(\d{4})\/\d\d(\d\d)$/, "$1/$2");
+  return from === to ? short(from) : `${short(from)} – ${short(to)}`;
+};
+
+// Voivodeships whose papers in the range sit on average more than 1.5 years before or after
+// everyone's: papers get harder over the years, so their mean partly measures *when*, not
+// *who*. woj -> "earlier" | "later".
+function yearSkew(ps, stage, rows) {
+  const year = p => Number.parseInt(p.year, 10);
+  const inRange = ps.filter(
+    p =>
+      p.stage === stage &&
+      p.w != null &&
+      rows.has(p.woj) &&
+      p.year >= statsUi.from &&
+      p.year <= statsUi.to
+  );
+  const out = new Map();
+  if (!inRange.length) {
+    return out;
+  }
+  const all = inRange.reduce((s, p) => s + year(p), 0) / inRange.length;
+  for (const woj of rows.keys()) {
+    const own = inRange.filter(p => p.woj === woj);
+    const d = own.reduce((s, p) => s + year(p), 0) / own.length - all;
+    if (Math.abs(d) > 1.5) {
+      out.set(woj, d < 0 ? "earlier" : "later");
+    }
+  }
+  return out;
+}
+
+// under the ranking, not above the map: the map stays put while the slider moves
+const skewWarnHtml = skewed =>
+  skewed.size
+    ? `<p class="st-warn">⚠ ${skewed.size === 1 ? "1 województwo ma" : `${skewed.size} ${isPolishFew(skewed.size) ? "województwa mają" : "województw ma"}`} arkusze głównie z innych lat niż reszta. Arkusze z roku na rok robią się trudniejsze, więc miejsce w rankingu może wynikać z lat, a nie z województwa.</p>`
+    : "";
+const SKEW_WORDS = {
+  earlier: "arkusze głównie z wcześniejszych lat niż u reszty",
+  later: "arkusze głównie z późniejszych lat niż u reszty"
+};
+
+// Beside the map: the voivodeships in the view, hardest first, with the same percentile as the
+// map labels and their paper count (a mean of one or two papers is a shaky one). Rows share
+// data-woj with the regions: hover outlines the region, click shows its questions.
+function mapRankHtml(rows, skewed) {
+  const list = [...rows.values()].sort((a, b) => b.w - a.w);
+  return `<ol class="st-rank-list">${list
+    .map(r => {
+      const p = bankScale(r.w);
+      return `<li data-woj="${esc(r.woj)}"><span class="st-swatch" style="background:${levelColor(p)}" aria-hidden="true"></span><span class="st-rank-name">${esc(WOJ_NAMES[r.woj]?.[1] ?? r.woj)}</span><span class="st-rank-pct">${pct(p)}</span><span class="st-rank-n">${r.n} ark.</span><span class="st-rank-warn"${skewed.has(r.woj) ? ` title="${esc(SKEW_WORDS[skewed.get(r.woj)])}">⚠` : ">"}</span></li>`;
+    })
+    .join("")}</ol>`;
+}
+
 // the voivodeship outlines (polska.js) coloured by byWoj rows; labels drawn last, on top
-function mapSvg(rows) {
+function mapSvg(rows, skewed) {
   const shapes = [],
     labels = [];
   for (const [woj, [d, lx, ly]] of Object.entries(POLSKA.woj)) {
     const row = rows.get(woj);
-    const code = WOJ_CODES[woj];
+    const name = WOJ_NAMES[woj][0];
 
     // the outer levels are the strongest colours in either theme: flip the label ink there
     const p = row && bankScale(row.w);
     const ink = row && (p < 0.2 || p >= 0.8) ? " st-ink-light" : "";
     labels.push(
-      `<g class="st-woj-label${ink}"><text class="st-tile-code" x="${lx}" y="${ly}" text-anchor="middle">${code}</text><text class="st-tile-n" x="${lx}" y="${ly + 12}" text-anchor="middle">${row ? `${row.n} ark.` : "brak"}</text></g>`
+      `<g class="st-woj-label${ink}"><text class="st-tile-name" x="${lx}" y="${ly}" text-anchor="middle">${name}</text><text class="st-tile-n" x="${lx}" y="${ly + 12}" text-anchor="middle">${row ? pct(p) : "brak"}</text></g>`
     );
     shapes.push(
       row
-        ? `<path class="st-woj" data-woj="${esc(woj)}" d="${d}" style="${levelFill(p)}"><title>${esc(`${woj}: ${row.n} ark. w widoku, ${levelWords(row.w, "trudne")}\n${row.place}. najtrudniejsze z ${row.of} województw w archiwum w tych latach\nkliknij, aby pokazać zadania z tego województwa`)}</title></path>`
+        ? `<path class="st-woj" data-woj="${esc(woj)}" d="${d}" style="${levelFill(p)}"><title>${esc(`${woj}: ${row.n} ark. w widoku, ${levelWords(row.w, "trudne")}\n${row.place}. najtrudniejsze z ${row.of} województw w archiwum w tych latach\n${skewed.has(woj) ? `⚠ ${SKEW_WORDS[skewed.get(woj)]}\n` : ""}kliknij, aby pokazać zadania z tego województwa`)}</title></path>`
         : `<path class="st-woj empty" d="${d}"><title>${esc(woj)}: brak arkuszy w tym zakresie</title></path>`
     );
   }
-  return `<svg class="st-svg st-map" width="${POLSKA.w}" height="${POLSKA.h}" viewBox="-2 -2 ${POLSKA.w + 4} ${POLSKA.h + 4}" role="img" aria-label="Trudność arkuszy według województw">${shapes.join("")}${labels.join("")}</svg>`;
+  return `<svg class="st-svg st-map" width="${POLSKA.w}" height="${POLSKA.h}" viewBox="-2 -2 ${POLSKA.w + 4} ${POLSKA.h + 4}" role="img" aria-label="Trudność arkuszy według województw">${shapes.join("")}<path class="st-woj-hl"/>${labels.join("")}</svg>`;
+}
+
+// --- Etapy: every voivodeship's stages side by side on the one scale -----------------------
+const STAGE_LETTERS = { szkolny: "s", rejonowy: "r", wojewodzki: "w" };
+
+function stagesHtml(ps) {
+  const years = [...new Set(ps.filter(p => p.w != null).map(p => p.year))].sort();
+  if (!years.length) {
+    return '<p class="st-empty">Brak ocenionych zadań w tym widoku.</p>';
+  }
+  const marker = s =>
+    `<svg width="16" height="16" viewBox="-8 -8 16 16" aria-hidden="true"><circle class="st-pm-key" r="7"/><text class="st-pm-letter" y="3.2" text-anchor="middle">${STAGE_LETTERS[s]}</text></svg>`;
+  return (
+    `<div class="st-controls">${yearSliderHtml(years)}</div>` +
+    progHtml(ps) +
+    `<div class="st-legend">${STAGES.map(s => `${marker(s)}<span>${STAGE_NAMES[s]}</span>`).join("")}<span class="st-legend-sep">strzałka do kolejnego etapu: nad linią — trudniejszy, pod linią — łatwiejszy</span></div>` +
+    legendHtml("łatwe", "trudne") +
+    '<p class="st-note">Kropka: średnia trudność zadań etapu w wybranych latach, ważona punktami, w tej samej skali co na mapie i w arkuszach. Czas: typowy (mediana) szacowany czas pracy nad jednym arkuszem etapu. Kolejność: od najtrudniejszego etapu wojewódzkiego.</p>'
+  );
+}
+
+// One row per voivodeship: its stages as lettered dots on one line, x = difficulty only (colour
+// = level, as everywhere), linked in stage order by arrows: an arrow to a harder stage arcs
+// above the line, one to an easier stage below it, so a drop stands out. Stages too close to
+// tell apart share one pill ("rw"). Then the typical working time per paper, which often grows
+// more than the per-task difficulty does. Redrawn on its own while the year slider moves.
+function progHtml(ps) {
+  const inRange = ps.filter(p => p.w != null && p.year >= statsUi.from && p.year <= statsUi.to);
+  const byStage = Object.fromEntries(
+    STAGES.map(st => [
+      st,
+      new Map(Difficulty.byWoj(ps, st, statsUi.from, statsUi.to, bankPapers()).map(r => [r.woj, r]))
+    ])
+  );
+  const median = a => [...a].sort((x, y) => x - y)[a.length >> 1];
+  const year = p => Number.parseInt(p.year, 10);
+  const rows = Object.keys(WOJ_NAMES).map(woj => {
+    const stages = {};
+    for (const st of STAGES) {
+      const r = byStage[st].get(woj);
+      if (r) {
+        const own = inRange.filter(p => p.woj === woj && p.stage === st);
+        stages[st] = {
+          p: bankScale(r.w),
+          w: r.w,
+          n: r.n,
+          q: median(own.map(p => p.qs.length)),
+          min: median(own.map(p => p.qs.reduce((s, q) => s + (q.est_min || 0), 0))),
+          year: own.reduce((s, p) => s + year(p), 0) / own.length
+        };
+      }
+    }
+
+    // stages drawn from different years: papers get harder over time (see yearSkew)
+    const ys = Object.values(stages).map(x => x.year);
+    const skew = ys.length > 1 && Math.max(...ys) - Math.min(...ys) > 1.5;
+    return { woj, stages, skew };
+  });
+
+  // hardest final stage first; a voivodeship without one after those, by its hardest stage
+  const key = r =>
+    r.stages.wojewodzki
+      ? [0, -r.stages.wojewodzki.p]
+      : [1, -Math.max(-1, ...Object.values(r.stages).map(x => x.p))];
+  rows.sort((a, b) => {
+    const [ka, kb] = [key(a), key(b)];
+    return ka[0] - kb[0] || ka[1] - kb[1];
+  });
+
+  const LW = 150,
+    PW = 460,
+    TW = 150,
+    RH = 36,
+    HEAD = 26;
+  const x = p => LW + p * PW;
+  const h = HEAD + rows.length * RH + 4;
+  const bands = [1, 2, 3, 4, 5]
+    .map(
+      l =>
+        `<text class="st-prog-head" x="${x((l - 0.5) / 5)}" y="14" text-anchor="middle">${TRUD_LABELS[l].toLowerCase()}</text>` +
+        (l < 5
+          ? `<line class="st-prog-grid" x1="${x(l / 5)}" x2="${x(l / 5)}" y1="${HEAD - 6}" y2="${h}"/>`
+          : "")
+    )
+    .join("");
+  const body = rows
+    .map((r, i) => {
+      const cy = HEAD + i * RH + RH / 2;
+      const present = STAGES.filter(st => r.stages[st]);
+
+      // dots closer than a dot's width merge into one pill, letters in stage order
+      const groups = [];
+      for (const st of [...present].sort((a, b) => r.stages[a].p - r.stages[b].p)) {
+        const g = groups[groups.length - 1];
+        if (g && x(r.stages[st].p) - g.lastX < 13) {
+          g.stages.push(st);
+          g.lastX = x(r.stages[st].p);
+        } else {
+          groups.push({ stages: [st], lastX: x(r.stages[st].p) });
+        }
+      }
+      for (const g of groups) {
+        g.stages.sort((a, b) => STAGES.indexOf(a) - STAGES.indexOf(b));
+        g.p = g.stages.reduce((s, st) => s + r.stages[st].p, 0) / g.stages.length;
+        g.cx = x(g.p);
+        g.half = 7 + (g.stages.length - 1) * 4.5;
+      }
+      const groupOf = st => groups.find(g => g.stages.includes(st));
+      const arrows = present
+        .slice(1)
+        .map((st, k) => {
+          const [a, b] = [groupOf(present[k]), groupOf(st)];
+          if (a === b) {
+            return "";
+          }
+          const dir = b.cx > a.cx ? 1 : -1;
+          const x1 = a.cx + dir * (a.half + 1),
+            x2 = b.cx - dir * (b.half + 3);
+          if ((x2 - x1) * dir < 6) {
+            return ""; // touching dots: no room for an arrow, the letters' order still tells
+          }
+
+          // shallow for short hops, so the arrowhead keeps pointing along the line
+          const bow = Math.min(12, Math.max(2.5, Math.abs(x2 - x1) / 5));
+          return `<path class="st-prog-line" d="M${x1} ${cy - dir * 2}Q${(x1 + x2) / 2} ${cy - dir * bow} ${x2} ${cy - dir * 2}" marker-end="url(#stArrow)"/>`;
+        })
+        .join("");
+      const tipOf = st => {
+        const d = r.stages[st];
+        return `${WOJ_NAMES[r.woj][1]}, etap ${STAGE_NAMES[st]}: ${pct(d.p)}, ${levelWords(d.w, "trudne")}\n${d.n} ark., typowo ${d.q} ${pluralQuestions(d.q)} i ≈${fmtMin(d.min)} pracy na arkusz`;
+      };
+      const dots = groups
+        .map(g => {
+          const ink = g.p < 0.2 || g.p >= 0.8 ? " st-ink-light" : "";
+          const one = g.stages.length === 1;
+          const tip = `${g.stages.map(tipOf).join("\n\n")}\nkliknij, aby pokazać ${one ? "te zadania" : "zadania z tego województwa"}`;
+          const letters = g.stages
+            .map(
+              (st, k) =>
+                `<text class="st-pm-letter" x="${(k - (g.stages.length - 1) / 2) * 9}" y="3.2" text-anchor="middle">${STAGE_LETTERS[st]}</text>`
+            )
+            .join("");
+          return `<g class="st-pm${ink}" data-woj="${esc(r.woj)}"${one ? ` data-etap="${g.stages[0]}"` : ""} transform="translate(${g.cx},${cy})"><title>${esc(tip)}</title><rect x="${-g.half}" y="-7" width="${2 * g.half}" height="14" rx="7" style="${levelFill(g.p)}"/>${letters}</g>`;
+        })
+        .join("");
+      const times = STAGES.map(st => (r.stages[st] ? r.stages[st].min : "–")).join(" → ");
+      const warn = r.skew
+        ? `<text class="st-prog-warn" x="${LW + PW + TW}" y="${cy + 4}"><title>etapy tego województwa pochodzą głównie z różnych lat, a arkusze z roku na rok robią się trudniejsze</title>⚠</text>`
+        : "";
+      return (
+        `<g class="st-erow" data-woj="${esc(r.woj)}"><rect class="st-erow-bg" x="0" y="${cy - RH / 2}" width="${LW + PW + TW + 16}" height="${RH}" rx="4"/>` +
+        `<text class="st-prog-name" x="${LW - 14}" y="${cy + 4}" text-anchor="end">${esc(WOJ_NAMES[r.woj][1])}</text>` +
+        (present.length
+          ? `${arrows}${dots}<text class="st-prog-time" x="${LW + PW + 18}" y="${cy + 4}">${times} min</text>${warn}`
+          : `<text class="st-prog-none" x="${x(0)}" y="${cy + 4}">brak arkuszy w tym zakresie</text>`) +
+        "</g>"
+      );
+    })
+    .join("");
+  const w = LW + PW + TW + 16;
+  return `<div class="st-scroll st-prog"><svg class="st-svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="Trudność kolejnych etapów w województwach"><defs><marker id="stArrow" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0.5 8 4 0 7.5z" class="st-arrow-head"/></marker></defs>${bands}<text class="st-prog-head" x="${LW + PW + 18}" y="14">czas na arkusz</text>${body}</svg></div>`;
 }
 
 // --- Działy: level distribution per catalog category, hardest first -------------------------
-const levelBar = levels => {
+// One bar per category or topic; each level's segment shows those questions in the list
+// (`target`: the data attribute naming what the segment narrows to, data-cat or data-leaf).
+const levelBar = (levels, target) => {
   const n = levels.reduce((s, x) => s + x, 0);
   return `<span class="st-bar">${levels
     .map((c, i) =>
       c
-        ? `<span style="flex:${c};background:var(--lv${i + 1})" title="${esc(`${TRUD_LABELS[i + 1]}: ${c} z ${n}`)}"></span>`
+        ? `<button type="button" ${target} data-lvl="${i + 1}" style="flex:${c};background:var(--lv${i + 1})" title="${esc(`${TRUD_LABELS[i + 1]}: ${c} z ${n} — kliknij, aby pokazać te zadania`)}"></button>`
         : ""
     )
     .join("")}</span>`;
@@ -474,16 +723,27 @@ function topicsHtml(qs) {
   if (!rows.length) {
     return '<p class="st-empty">Brak ocenionych zadań z tematem w tym widoku.</p>';
   }
-  return (
-    '<p class="st-note">Udział poziomów trudności w każdym dziale, od najtrudniejszego (średnio). Kliknij dział, aby zawęzić do niego filtry.</p>' +
-    levelLegend() +
-    `<div class="st-rows">${rows
-      .map(
-        r =>
-          `<button type="button" class="st-row" data-cat="${esc(r.cat)}"><span class="st-row-label">${esc(r.cat)}</span><span class="st-row-n">${r.n}</span>${levelBar(r.levels)}</button>`
-      )
-      .join("")}</div>`
-  );
+
+  // a category's row unfolds its topics in place (filters untouched); the bars' segments are
+  // what leads to the questions
+  return `<div class="st-rows">${rows
+    .map(r => {
+      const open = r.cat === statsUi.openCat;
+      const target = `data-cat="${esc(r.cat)}"`;
+      const leaves = open
+        ? Difficulty.leafRows(qs, (CATALOG.find(([c]) => c === r.cat) || [null, []])[1])
+            .map(
+              l =>
+                `<div class="st-row st-leaf"><span class="st-row-label">${esc(l.topic)}</span><span class="st-row-n">${l.n}</span>${levelBar(l.levels, `data-leaf="${esc(l.topic)}"`)}</div>`
+            )
+            .join("")
+        : "";
+      return (
+        `<div class="st-row st-trow"><button type="button" class="st-row-label st-fold" ${target} aria-expanded="${open}"><span class="st-caret" aria-hidden="true">${open ? "▾" : "▸"}</span>${esc(r.cat)}</button>` +
+        `<span class="st-row-n">${r.n}</span>${levelBar(r.levels, target)}</div>${leaves}`
+      );
+    })
+    .join("")}</div>${levelLegend()}`;
 }
 
 // --- Moje postępy: ✓ / ✗ / unmarked per level ----------------------------------------------
@@ -499,11 +759,9 @@ function progressHtml(qs) {
       ? `<button type="button" class="${cls}" style="flex:${r[key]}" data-level="${r.level}" data-post="${key}" title="${esc(`${TRUD_LABELS[r.level]}: ${label} ${r[key]} — kliknij, aby je pokazać`)}"></button>`
       : "";
   return (
-    '<p class="st-note">Twoje oznaczenia ✓ / ✗ według poziomu trudności (z tej przeglądarki): pasek pokazuje, jaka część oznaczonych zadań jest zrobiona. Kliknij fragment paska albo „do zrobienia”, aby zawęzić do nich filtry.</p>' +
     (marked
       ? ""
       : '<p class="st-empty">W tym widoku nie ma jeszcze oznaczonych zadań — przycisk ✓ przy zadaniu oznacza je jako zrobione (drugi klik: ✗ do poprawy).</p>') +
-    '<div class="st-legend"><span class="st-swatch" style="background:var(--st-ok)"></span><span>✓ zrobione</span><span class="st-swatch" style="background:var(--st-bad)"></span><span>✗ do poprawy</span></div>' +
     `<div class="st-rows">${rows
       .map(r => {
         const done = r.zrob + r.blad;
@@ -513,11 +771,11 @@ function progressHtml(qs) {
         return (
           `<div class="st-row st-prow"><span class="st-row-label">${TRUD_LABELS[r.level]}</span>` +
           `<span class="st-bar">${bar}</span>` +
-          `<span class="st-row-n">${done ? `${pct(r.zrob / done)} zrobionych · ` : ""}✓ ${r.zrob} · ✗ ${r.blad} · ` +
-          `<button type="button" class="st-link" data-level="${r.level}" data-post="nie">do zrobienia: ${r.nie}</button></span></div>`
+          `<span class="st-row-n">${done ? `${pct(r.zrob / done)} zrobionych · ` : ""}✓ ${r.zrob} · ✗ ${r.blad}</span></div>`
         );
       })
-      .join("")}</div>`
+      .join("")}</div>` +
+    '<div class="st-legend"><span class="st-swatch" style="background:var(--st-ok)"></span><span>✓ zrobione</span><span class="st-swatch" style="background:var(--st-bad)"></span><span>✗ do poprawy</span></div>'
   );
 }
 
@@ -571,6 +829,7 @@ function renderStatsView() {
   const views = {
     arkusze: () => gridHtml(ps),
     mapa: () => mapHtml(ps),
+    etapy: () => stagesHtml(ps),
     dzialy: () => topicsHtml(qs),
     postepy: () => progressHtml(qs)
   };
@@ -613,13 +872,26 @@ function openPaper(key) {
   scrollTo(0, 0);
 }
 
-// narrow the current view by one more facet; everything else is kept, the stats tab included
+// "Show these questions": a click on a chart narrows the filters by one more facet and opens
+// the list (everything else kept; Back returns to the chart). Staying on the chart would only
+// redraw it for the narrowed set — one region of the map, one stage's dot — which says little.
 function statsNarrow(patch) {
   const o = { ...serialize(), ...patch };
+  delete o.widok;
   if (patch.topic) {
     delete o.tmode; // a category = its leaves OR-ed
   }
   statsGo(o);
+  scrollTo(0, 0);
+}
+
+// a region / ranking row (Mapa) or a stage dot (Etapy): that voivodeship's questions, in the list
+const showWojOf = ({ woj, etap }) => statsNarrow({ woj: [woj], ...(etap ? { etap: [etap] } : {}) });
+
+// a Działy bar segment: that category's (or topic's) questions at that level, in the list
+function showLevelOf({ leaf, cat, lvl }) {
+  const leaves = leaf ? [leaf] : (CATALOG.find(([c]) => c === cat) || [null, []])[1];
+  statsNarrow({ topic: leaves.filter(l => INDEX.topic?.[l]), trud: [lvl] });
 }
 
 // one delegate for every control inside the stats view
@@ -630,7 +902,7 @@ function onStatsClick(e) {
     return;
   }
   const t = e.target.closest(
-    "[data-tab], [data-stage], [data-cell], [data-act], [data-open], [data-woj], [data-cat], [data-post]"
+    "[data-tab], [data-stage], [data-cell], [data-act], [data-open], [data-woj], [data-lvl], [data-cat], [data-post]"
   );
   if (!t) {
     return;
@@ -650,10 +922,11 @@ function onStatsClick(e) {
   } else if (t.dataset.open) {
     return openPaper(t.dataset.open);
   } else if (t.dataset.woj) {
-    return statsNarrow({ woj: [t.dataset.woj] });
+    return showWojOf(t.dataset);
+  } else if (t.dataset.lvl) {
+    return showLevelOf(t.dataset);
   } else if (t.dataset.cat) {
-    const leaves = (CATALOG.find(([c]) => c === t.dataset.cat) || [null, []])[1];
-    return statsNarrow({ topic: leaves.filter(l => INDEX.topic?.[l]) });
+    statsUi.openCat = statsUi.openCat === t.dataset.cat ? null : t.dataset.cat;
   } else if (t.dataset.post) {
     return statsNarrow({ trud: [t.dataset.level], post: [t.dataset.post] });
   }
@@ -666,11 +939,33 @@ function wireStats() {
   $("scaleBody").innerHTML = SCALE_HTML;
   statsBody.addEventListener("click", onStatsClick);
   statsBody.addEventListener("mouseover", onCellHover);
-  statsBody.addEventListener("change", e => {
-    const r = e.target.dataset.range;
-    if (r) {
-      statsUi[r] = e.target.value;
-      renderStatsView();
+  statsBody.addEventListener("mouseleave", () => mapHighlight(null));
+
+  // the year slider: two range inputs over one track. The chart under it follows every step of
+  // a drag (at most one per year, a few ms each); the slider itself is left alone, as a full
+  // re-render would drop the drag.
+  const sliderYears = e => {
+    const dual = e.target.closest(".st-dual");
+    const [from, to] = dual.querySelectorAll("input");
+    if (Number(from.value) > Number(to.value)) {
+      e.target.value = (e.target === from ? to : from).value;
+    }
+    const years = dual.dataset.years.split(",");
+    const last = years.length - 1 || 1;
+    dual.style.setProperty("--a", from.value / last);
+    dual.style.setProperty("--b", to.value / last);
+    dual.classList.toggle("from-top", fromOnTop(Number(from.value), Number(to.value), last));
+    return [years[from.value], years[to.value]];
+  };
+  statsBody.addEventListener("input", e => {
+    if (e.target.dataset.range) {
+      [statsUi.from, statsUi.to] = sliderYears(e);
+      statsBody.querySelector(".st-range-val").textContent = yearsLabel(statsUi.from, statsUi.to);
+      if (statsTab === "mapa") {
+        statsBody.querySelector(".st-maprow").outerHTML = mapRowHtml(statsPapers, statsUi.mapStage);
+      } else {
+        statsBody.querySelector(".st-prog").outerHTML = progHtml(statsPapers);
+      }
     }
   });
 }

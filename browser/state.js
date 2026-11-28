@@ -51,7 +51,7 @@ let page = 1;
 // (statsview.js). Shareable view state — hash key "widok", values = STATS_VIEWS (wire
 // format); absent = the list, so every older URL opens the list. Reassigned by statsview.js —
 // kept let, cross-file global.
-const STATS_VIEWS = ["arkusze", "mapa", "dzialy", "postepy", "skala"];
+const STATS_VIEWS = ["arkusze", "mapa", "etapy", "dzialy", "postepy", "skala"];
 let statsTab = null;
 
 // Eksperymenty toggles (settings popup, localStorage-persisted). showAI: reveal the AI verification

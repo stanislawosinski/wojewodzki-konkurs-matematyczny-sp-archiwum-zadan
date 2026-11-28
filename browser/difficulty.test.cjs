@@ -2,8 +2,17 @@
 
 // Run: node browser/difficulty.test.cjs   (exits 0 on success)
 const assert = require("node:assert");
-const { papers, questionScale, grid, byWoj, topicRows, progressByLevel, levelCounts, rankAmong } =
-  require("./difficulty.js");
+const {
+  papers,
+  questionScale,
+  grid,
+  byWoj,
+  topicRows,
+  leafRows,
+  progressByLevel,
+  levelCounts,
+  rankAmong
+} = require("./difficulty.js");
 
 const Q = (file, n, pts, trud, pct, extra = {}) => ({
   source_file: file,
@@ -109,6 +118,15 @@ assert.deepStrictEqual(
   [
     ["Geometria", 1],
     ["Liczby", 2]
+  ]
+);
+
+// --- leafRows: one row per topic with judged questions, hardest first
+assert.deepStrictEqual(
+  leafRows(tq, ["trójkąty", "koła", "ułamki"]).map(r => [r.topic, r.n]),
+  [
+    ["trójkąty", 1],
+    ["ułamki", 2]
   ]
 );
 
