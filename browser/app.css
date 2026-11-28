@@ -1266,6 +1266,16 @@ html.dark .st-dual input::-moz-range-thumb {
   display: block;
   margin-left: 0;
 }
+/* Moje postępy: the Notatki section under the ✓/✗ bars, its rows under their group names */
+.stats-view .st-subh {
+  margin: 2rem 0 0.6rem;
+}
+.st-row-group {
+  margin-top: 0.4rem;
+  padding: 0 0.3rem;
+  font-size: var(--fs-sm);
+  color: #888;
+}
 .st-rows {
   display: flex;
   flex-direction: column;

@@ -832,7 +832,32 @@ function progressHtml(qs) {
         );
       })
       .join("")}</div>` +
-    '<div class="st-legend"><span class="st-swatch" style="background:var(--st-ok)"></span><span>✓ zrobione</span><span class="st-swatch" style="background:var(--st-bad)"></span><span>✗ do poprawy</span></div>'
+    '<div class="st-legend"><span class="st-swatch" style="background:var(--st-ok)"></span><span>✓ zrobione</span><span class="st-swatch" style="background:var(--st-bad)"></span><span>✗ do poprawy</span></div>' +
+    noteStatsHtml(qs)
+  );
+}
+
+// The note's situations in this view: one row per tag in use, under its group's name, with
+// its questions per difficulty level — so "błąd rachunkowy" mostly on easy questions reads as
+// carelessness, on hard ones as a real gap. A segment shows those questions in the list.
+function noteStatsHtml(qs) {
+  const tagsOf = new Map(qs.map(q => [q, progressMarks.get(q.hash)?.t || []]));
+  const groups = NOTE_TAGS.map(([group, tags]) => {
+    const rows = tags
+      .map(([id, label]) => {
+        const list = qs.filter(q => tagsOf.get(q).includes(id));
+        return list.length
+          ? `<div class="st-row"><span class="st-row-label">${esc(label)}</span><span class="st-row-n">${list.length}</span>${levelBar(Difficulty.levelCounts(list), `data-uwagi="${id}"`)}</div>`
+          : "";
+      })
+      .join("");
+    return rows ? `<div class="st-row-group">${esc(group)}</div>${rows}` : "";
+  }).join("");
+  return (
+    '<h3 class="st-subh">Notatki</h3>' +
+    (groups
+      ? `<div class="st-rows">${groups}</div>${levelLegend()}`
+      : '<p class="st-empty">W tym widoku nie ma notatek z zaznaczoną sytuacją — zaznaczysz ją w notatce ✎ przy zadaniu.</p>')
   );
 }
 
@@ -945,8 +970,12 @@ function statsNarrow(patch) {
 // a region / ranking row (Mapa) or a stage dot (Etapy): that voivodeship's questions, in the list
 const showWojOf = ({ woj, etap }) => statsNarrow({ woj: [woj], ...(etap ? { etap: [etap] } : {}) });
 
-// a Działy bar segment: that category's (or topic's) questions at that level, in the list
-function showLevelOf({ leaf, cat, lvl }) {
+// a Działy bar segment: that category's (or topic's) questions at that level, in the list;
+// a Notatki one (Moje postępy): that note situation's questions at that level
+function showLevelOf({ leaf, cat, uwagi, lvl }) {
+  if (uwagi) {
+    return statsNarrow({ uwagi: [uwagi], trud: [lvl] }); // a Notatki row (Moje postępy)
+  }
   const leaves = leaf ? [leaf] : (CATALOG.find(([c]) => c === cat) || [null, []])[1];
   statsNarrow({ topic: leaves.filter(l => INDEX.topic?.[l]), trud: [lvl] });
 }
