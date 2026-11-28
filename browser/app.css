@@ -604,6 +604,63 @@ h1 {
   font-size: var(--fs-ui);
   padding: 0.35rem 0.75rem;
 }
+/* a paper profile bar's question, shown above the bar while it's hovered (showQPop) */
+.st-qpop {
+  --qpop-bg: #fff;
+  position: fixed;
+  z-index: 50;
+  box-sizing: border-box;
+  width: min(36rem, calc(100vw - 16px));
+  padding: 0.8rem 1rem;
+  background: var(--qpop-bg);
+  border: 1px solid var(--border-mid);
+  border-radius: 8px;
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.15);
+  pointer-events: none;
+}
+
+/* the arrow poking at the bar: a rotated square with two borders, like .infotip's; at the
+   card's bottom edge, or its top one when the card sits below the bar */
+.st-qpop::before {
+  content: "";
+  position: absolute;
+  bottom: -5px;
+  left: var(--ax, 50%);
+  width: 8px;
+  height: 8px;
+  background: var(--qpop-bg);
+  border-right: 1px solid var(--border-mid);
+  border-bottom: 1px solid var(--border-mid);
+  transform: translateX(-50%) rotate(45deg);
+}
+.st-qpop.below::before {
+  top: -5px;
+  bottom: auto;
+  border: none;
+  border-left: 1px solid var(--border-mid);
+  border-top: 1px solid var(--border-mid);
+}
+
+/* the body clips a very long question (a hover card can't be scrolled), not the card, whose
+   arrow sits outside it */
+.st-qpop-body {
+  max-height: calc(100vh - 48px);
+  overflow: hidden;
+}
+
+/* figures at a preview's size: most are drawn for a whole page */
+.st-qpop .fig {
+  width: auto;
+  max-height: 11rem;
+}
+.st-qpop-head {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: var(--fs-sm);
+  color: #666;
+}
+.st-qpop .prompt:first-of-type {
+  margin-top: 0.3rem;
+}
 .st-hr {
   border: none;
   border-top: 1px solid var(--border);
@@ -773,6 +830,10 @@ h1 {
 }
 
 /* dark mode's outer levels are its lightest colours: the flipped ink goes dark there */
+html.dark .st-qpop {
+  --qpop-bg: hsl(var(--tint-h) 16% 11%);
+  color: hsl(var(--tint-h) 15% 88%);
+}
 html.dark .st-ink-light text {
   fill: #1c1c1a;
 }

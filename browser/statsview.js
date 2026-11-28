@@ -323,6 +323,17 @@ const profilePanelHtml = ps =>
 const HOVER_MS = 150;
 let hoverTimer = 0;
 function onCellHover(e) {
+  // a short pause before the card opens, so passing over the bars doesn't flash it; once open
+  // it follows from bar to bar at once
+  const qbar = e.target.closest("[data-q]");
+  if (!qbar) {
+    hideQPop();
+  } else if (qPop && !qPop.hidden) {
+    showQPop(qbar);
+  } else {
+    clearTimeout(qPopTimer);
+    qPopTimer = setTimeout(() => showQPop(qbar), 250);
+  }
   const woj = e.target.closest("[data-woj]")?.dataset.woj;
   mapHighlight(woj && statsBody.querySelector(`.st-woj[data-woj="${CSS.escape(woj)}"]`));
   const t = e.target.closest("[data-cell]");
@@ -366,10 +377,14 @@ function paperBarsHtml(p) {
     TOP = 6,
     AX = 34;
   const base = TOP + H;
-  const bar = (x, w, qp, tip) => {
+
+  // no <title>: hovering a bar shows the question itself above it (showQPop), with this line
+  // as its head
+  const bar = (x, w, qp, tip, hash) => {
     const l = Facets.difficultyLevel(qp);
     const bh = Math.max(3, qp * H);
-    return `<rect x="${x}" y="${base - bh}" width="${w}" height="${bh}" rx="${w > 6 ? 3 : 1.5}" style="fill:var(--lv${l})"><title>${esc(`${tip}: ${TRUD_LABELS[l].toLowerCase()}, trudniejsze niż ${pct(qp)} zadań w archiwum`)}</title></rect>`;
+    const head = `${tip}: ${TRUD_LABELS[l].toLowerCase()}, trudniejsze niż ${pct(qp)} zadań w archiwum`;
+    return `<rect x="${x}" y="${base - bh}" width="${w}" height="${bh}" rx="${w > 6 ? 3 : 1.5}" style="fill:var(--lv${l})" data-q="${hash}" data-tip="${esc(head)}"/>`;
   };
   const grid = [0.2, 0.4, 0.6, 0.8, 1]
     .map(f => {
@@ -386,23 +401,65 @@ function paperBarsHtml(p) {
       x += sw;
       const label = `<text class="st-axis" x="${x0 + (sw - 4) / 2}" y="${base + 14}" text-anchor="middle">${esc(String(q.number))}</text>`;
       if (!Facets.difficultyLevel(q.trud_pct)) {
-        return `<rect class="st-cell empty" x="${x0}" y="${base - 6}" width="${sw - 4}" height="6" rx="2"><title>Zad. ${esc(String(q.number))}: bez oceny</title></rect>${label}`;
+        return `<rect class="st-cell empty" x="${x0}" y="${base - 6}" width="${sw - 4}" height="6" rx="2" data-q="${q.hash}" data-tip="${esc(`Zad. ${q.number}: bez oceny`)}"/>${label}`;
       }
       if (parts.length) {
         return (
           parts
             .map((c, i) =>
-              bar(x0 + i * PW, PW - 2, c.pct, `Zad. ${q.number}, część ${i + 1} (1 pkt)`)
+              bar(x0 + i * PW, PW - 2, c.pct, `Zad. ${q.number}, część ${i + 1} (1 pkt)`, q.hash)
             )
             .join("") + label
         );
       }
-      return bar(x0, BW - 4, q.trud_pct, `Zad. ${q.number} (${q.points} pkt)`) + label;
+      return bar(x0, BW - 4, q.trud_pct, `Zad. ${q.number} (${q.points} pkt)`, q.hash) + label;
     })
     .join("");
   const w = x + 2;
   return `<div class="st-scroll"><svg class="st-svg" width="${w}" height="${base + 20}" viewBox="0 0 ${w} ${base + 20}" role="img" aria-label="Trudność kolejnych zadań arkusza">${grid}${bars}</svg></div>`;
 }
+
+// The question behind a hovered bar of the paper profile, in a card above the bar: its text,
+// figures and choices, no answer. A fixed-position element of its own, outside the stats view,
+// so the profile's re-renders don't touch it; anchored by its bottom edge, so figures loading
+// late grow it upwards, away from the bar. Below the bar when there's no room above.
+let qPop = null,
+  qPopTimer = 0;
+function showQPop(bar) {
+  const q = byHash[bar.dataset.q];
+  if (!q) {
+    return;
+  }
+  if (!qPop) {
+    qPop = document.body.appendChild(document.createElement("div"));
+    qPop.className = "st-qpop";
+  }
+  qPop.innerHTML =
+    `<div class="st-qpop-body"><div class="st-qpop-head">${esc(bar.dataset.tip)}</div>` +
+    `<div class="prompt">${q.prompt_html}</div>` +
+    figuresHtml(q, svgOverrides.get(q.hash) || (vectorPriority ? "svg" : "png")) +
+    `${choicesHtml(q)}</div>`;
+  qPop.style.cssText = "top:0;left:0;visibility:hidden";
+  qPop.hidden = false;
+  layoutChoices(qPop);
+  const r = bar.getBoundingClientRect(),
+    w = qPop.offsetWidth,
+    h = qPop.offsetHeight;
+  const left = Math.max(8, Math.min(r.left + r.width / 2 - w / 2, innerWidth - w - 8));
+  const above = r.top - h - 10 >= 8 || r.top > innerHeight - r.bottom;
+  qPop.classList.toggle("below", !above);
+
+  // the arrow points at the bar's middle even where the card is pushed in from the window edge
+  qPop.style.cssText =
+    `left:${left}px;--ax:${r.left + r.width / 2 - left}px;` +
+    (above ? `bottom:${innerHeight - r.top + 10}px` : `top:${r.bottom + 10}px`);
+}
+const hideQPop = () => {
+  clearTimeout(qPopTimer);
+  if (qPop) {
+    qPop.hidden = true;
+  }
+};
 
 // --- Mapa: per-voivodeship difficulty on one stage over a year range ------------------------
 function mapHtml(ps) {
@@ -939,7 +996,10 @@ function wireStats() {
   $("scaleBody").innerHTML = SCALE_HTML;
   statsBody.addEventListener("click", onStatsClick);
   statsBody.addEventListener("mouseover", onCellHover);
-  statsBody.addEventListener("mouseleave", () => mapHighlight(null));
+  statsBody.addEventListener("mouseleave", () => {
+    mapHighlight(null);
+    hideQPop();
+  });
 
   // the year slider: two range inputs over one track. The chart under it follows every step of
   // a drag (at most one per year, a few ms each); the slider itself is left alone, as a full

@@ -587,9 +587,7 @@ function difficultyMarkHtml(q) {
     (q.trud_pct_etap == null
       ? ""
       : `, ${rel(q.trud_pct_etap)} zadań etapu ${STAGE_GENITIVE[q.stage] || q.stage}`) +
-    ". " +
-    partsInfo(q) +
-    "Ocena AI z porównań zadań parami — to kolejność trudności, nie szansa na rozwiązanie.";
+    `. ${partsInfo(q)}`.trimEnd();
   return (
     `<span class="dmark" title="${esc(`Trudność ${level}/5: ${label.toLowerCase()} — kliknij po szczegóły`)}" data-info="${esc(info)}">` +
     `<svg viewBox="0 0 19 12" width="19" height="12" aria-label="Trudność ${level}/5">${bars}</svg></span>`
