@@ -154,6 +154,16 @@ assert.deepStrictEqual(
   }
 );
 assert.deepStrictEqual({ ...progressRecord({ n: "sama notatka" }) }, { n: "sama notatka" });
+// note tags: known ids only, in NOTE_TAGS order; tags alone keep a record alive (JSON round
+// trip: the record's array comes from the vm context's realm)
+const plain = r => JSON.parse(JSON.stringify(r));
+assert.deepStrictEqual(
+  plain(progressRecord({ s: "blad", d: "x", t: ["rachunek", "bogus", "tresc"] })),
+  { s: "blad", d: "x", t: ["tresc", "rachunek"] }
+);
+assert.deepStrictEqual(plain(progressRecord({ t: ["szkola"] })), { t: ["szkola"] });
+assert.strictEqual(progressRecord({ t: ["bogus"] }), null);
+assert.strictEqual(progressRecord({ t: "rachunek" }), null);
 assert.strictEqual(progressRecord({ s: "bogus" }), null);
 assert.strictEqual(progressRecord({ n: "   " }), null);
 assert.strictEqual(progressRecord(null), null);

@@ -1854,13 +1854,37 @@ select {
 #notePop {
   position: fixed;
   z-index: 25;
-  width: 18rem;
+  width: min(24rem, calc(100vw - 16px)); /* two columns of checkboxes above the text */
   padding: 0.5rem 0.6rem;
   border: 1px solid #e2e2e2;
   border-radius: 5px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
   background: var(--surface);
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+#noteTags fieldset {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.15rem 0.6rem;
+  margin: 0 0 0.5rem;
+  padding: 0;
+  border: none;
+  font-size: var(--fs-ui);
+}
+#noteTags legend {
+  margin-bottom: 0.2rem;
+  padding: 0;
+  font-size: var(--fs-ui);
+  color: #666;
+}
+#noteTags label {
+  display: flex;
+  align-items: baseline;
+  gap: 0.3rem;
+  cursor: pointer;
+}
+#noteTags input {
+  margin: 0;
 }
 #notePop textarea {
   width: 100%;
@@ -1869,10 +1893,33 @@ select {
   font: inherit;
   font-size: var(--fs-ui);
 }
-#notePop .hint {
-  margin: 0.3rem 0 0;
-  font-size: var(--fs-sm);
-  color: #888;
+/* Usuń on the left, Zapisz / Anuluj on the right */
+.note-actions {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.4rem;
+  font-size: var(--fs-ui);
+}
+.note-actions span {
+  display: flex;
+  gap: 0.4rem;
+}
+.note-actions button {
+  font: inherit;
+  cursor: pointer;
+}
+/* up-arrow poking at the ✎ chip, like .infotip's */
+#notePop::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: var(--ax, 1rem);
+  width: 8px;
+  height: 8px;
+  background: var(--surface);
+  border-left: 1px solid #e2e2e2;
+  border-top: 1px solid #e2e2e2;
+  transform: translateX(-50%) rotate(45deg);
 }
 #notePop[hidden] {
   display: none;
@@ -3456,10 +3503,11 @@ body.hide-mental .mental-toggle {
   html.dark .infotip::before,
   html.dark .about-pop,
   html.dark .prog-pop,
-  html.dark #notePop {
+  html.dark #notePop,
+  html.dark #notePop::before {
     border-color: hsl(var(--tint-h) 12% 28%);
   }
-  html.dark #notePop .hint {
+  html.dark #noteTags legend {
     color: hsl(var(--tint-h) 10% 60%);
   }
   /* .about-pop hard-codes #333/#444 body ink (dark on dark = invisible); lift to the body text */

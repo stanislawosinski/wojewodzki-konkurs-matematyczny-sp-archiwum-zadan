@@ -448,13 +448,20 @@
     <!-- Per-question note editor: one shared box, JS-anchored under the clicked ✎ chip
          (openNotePop, app.js). The note is the `n` field of the zadania-progress record. -->
     <div id="notePop" hidden>
+      <div id="noteTags"></div>
       <textarea
         id="noteText"
         rows="3"
         placeholder="np. rodzaj błędu, co powtórzyć"
         aria-label="Notatka do zadania"
       ></textarea>
-      <p class="hint">zapis przy zamknięciu; wyczyść tekst, aby usunąć notatkę</p>
+      <div class="note-actions">
+        <button type="button" class="clearbtn" id="noteDelete">Usuń</button>
+        <span>
+          <button type="button" class="clearbtn" id="noteSave">Zapisz</button>
+          <button type="button" class="clearbtn" id="noteCancel">Anuluj</button>
+        </span>
+      </div>
     </div>
     <!-- "Wskazówki": same native-[popover] pattern as #aboutPop below; shares the about-* styles. -->
     <div id="tipsPop" popover class="about-pop">

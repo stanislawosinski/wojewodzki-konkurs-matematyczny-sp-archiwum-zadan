@@ -135,9 +135,48 @@ const progTitle = m =>
       : `Do poprawy — zrobione z błędem${m.d ? ` ${m.d}` : ""} — kliknij, aby zdjąć oznaczenie`
     : "Oznacz jako zrobione (drugi klik: ✗ do poprawy)";
 
-// A stored/imported progress record, normalized: a valid mark (s + its date) and/or a
-// non-empty note survive; null when neither does. Shared by the localStorage loader
-// (syncProgressFromStorage) and the ⇄ import, so both accept the same shapes.
+// The note's checkboxes: typical situations, by group. The ids are wire format (the `t` list
+// of a progress record, in localStorage and in ⇄ exports) — add new ones, never rename. The
+// "Co poszło nie tak" group follows the order of solving: reading, idea, model, arithmetic,
+// the final answer, the write-up.
+const NOTE_TAGS = [
+  [
+    "Jak poszło",
+    [
+      ["pamiec", "w pamięci"],
+      ["podpowiedz", "z podpowiedzią"],
+      ["proby", "metodą prób"],
+      ["dluzej", "dłuższą drogą"],
+      ["strzal", "niepewne, strzał"],
+      ["szkola", "w szkole"]
+    ]
+  ],
+  [
+    "Co poszło nie tak",
+    [
+      ["tresc", "źle przeczytana treść"],
+      ["warunek", "przeoczony warunek"],
+      ["wiedza", "brak wzoru / definicji"],
+      ["pomysl", "brak pomysłu, utknięcie"],
+      ["rownanie", "źle ułożone równanie"],
+      ["rachunek", "błąd rachunkowy"],
+      ["odpowiedz", "dobry wynik, zła odpowiedź"],
+      ["uzasadnienie", "niepełne uzasadnienie"]
+    ]
+  ],
+  ["Na później", [["powtorka", "do powtórki / omówienia"]]]
+];
+const NOTE_TAG_LABEL = Object.fromEntries(NOTE_TAGS.flatMap(([, tags]) => tags));
+
+// a note chip's title: the ticked situations, then the free text
+const noteTitle = m =>
+  [(m?.t || []).map(t => NOTE_TAG_LABEL[t]).join(", "), m?.n].filter(Boolean).join("\n") ||
+  "Dodaj notatkę (np. rodzaj błędu)";
+
+// A stored/imported progress record, normalized: a valid mark (s + its date), a non-empty
+// note and the known note tags (in NOTE_TAGS order) survive; null when none does. Shared by
+// the localStorage loader (syncProgressFromStorage) and the ⇄ import, so both accept the
+// same shapes.
 function progressRecord(o) {
   const r = {};
   if (o && (o.s === "zrob" || o.s === "blad")) {
@@ -147,7 +186,11 @@ function progressRecord(o) {
   if (o && typeof o.n === "string" && o.n.trim()) {
     r.n = o.n.trim();
   }
-  return r.s || r.n ? r : null;
+  const t = Array.isArray(o?.t) ? Object.keys(NOTE_TAG_LABEL).filter(id => o.t.includes(id)) : [];
+  if (t.length) {
+    r.t = t;
+  }
+  return r.s || r.n || r.t ? r : null;
 }
 
 // local calendar date, stamped on progress marks (toISOString would flip to the UTC date around midnight)

@@ -652,8 +652,8 @@ function progMarkHtml(q) {
 function progNoteHtml(q) {
   const m = progressMarks.get(q.hash);
   return (
-    `<button type="button" class="prognote${m?.n ? " has" : ""}"${m ? "" : " hidden"}` +
-    ` title="${esc(m?.n || "Dodaj notatkę (np. rodzaj błędu)")}" aria-label="notatka do zadania">✎</button>`
+    `<button type="button" class="prognote${m?.n || m?.t ? " has" : ""}"${m ? "" : " hidden"}` +
+    ` title="${esc(noteTitle(m))}" aria-label="notatka do zadania">✎</button>`
   );
 }
 

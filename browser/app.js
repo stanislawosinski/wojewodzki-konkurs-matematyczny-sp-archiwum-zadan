@@ -861,8 +861,9 @@ function toggleProgressMark(btn) {
   const next = PROG_NEXT[prev.s || ""];
   if (next) {
     progressMarks.set(h, { ...prev, s: next, d: todayISO() });
-  } else if (prev.n) {
-    progressMarks.set(h, { n: prev.n }); // unmark, but the note keeps the record alive
+  } else if (prev.n || prev.t) {
+    const { s, d, ...note } = prev;
+    progressMarks.set(h, note); // unmark, but the note keeps the record alive
   } else {
     progressMarks.delete(h);
   }
@@ -882,19 +883,25 @@ function toggleProgressMark(btn) {
   refreshFacetCounts(c.countSel, c.countGate, c.andKeys, c.countBase);
 }
 
-// Per-question note (the record's `n` field, mainly "what went wrong" on ✗ questions): one
-// shared #notePop box anchored under the clicked ✎ chip. Saved on close (outside click,
-// Escape, or re-clicking the chip) through the same sync-then-write path as the marks, so
-// notes survive concurrent tabs too. Clearing the text deletes the note; a record left
-// with neither mark nor note is dropped.
+// Per-question note (the record's `t` tags — NOTE_TAGS checkboxes — and free text `n`, mainly
+// "what went wrong"): one shared #notePop box anchored under the clicked ✎ chip. Saved on close
+// (Zapisz, an outside click, Escape, or re-clicking the chip; Anuluj drops the edit, Usuń the
+// note) through the same sync-then-write path as the marks, so notes survive concurrent tabs
+// too. A record left with neither mark nor note is dropped.
 let noteFor = null; // hash whose note is being edited; null = editor closed
 
-function closeNotePop() {
+function closeNotePop(save = true) {
   if (noteFor === null) {
     return;
   }
+  if (!save) {
+    noteFor = null;
+    $("notePop").hidden = true;
+    return;
+  }
   const h = noteFor,
-    n = $("noteText").value.trim();
+    n = $("noteText").value.trim(),
+    t = [...$("noteTags").querySelectorAll("input:checked")].map(i => i.value);
   noteFor = null;
   $("notePop").hidden = true;
   syncProgressFromStorage();
@@ -904,7 +911,12 @@ function closeNotePop() {
   } else {
     delete m.n;
   }
-  if (m.s || m.n) {
+  if (t.length) {
+    m.t = t;
+  } else {
+    delete m.t;
+  }
+  if (m.s || m.n || m.t) {
     progressMarks.set(h, m);
   } else {
     progressMarks.delete(h);
@@ -914,10 +926,30 @@ function closeNotePop() {
   // patch the ✎ chip in place; a re-render may have replaced or dropped it — re-query, guard
   const btn = qlist.querySelector(`.q[data-hash="${h}"] .prognote`);
   if (btn) {
-    btn.classList.toggle("has", !!n);
+    btn.classList.toggle("has", Boolean(n || t.length));
     btn.hidden = !progressMarks.has(h);
-    btn.title = n || "Dodaj notatkę (np. rodzaj błędu)";
+    btn.title = noteTitle(progressMarks.get(h));
   }
+}
+
+// the note's checkboxes, one fieldset per NOTE_TAGS group (filled in openNotePop), and its
+// buttons: Usuń = save an empty note (the record keeps only its ✓/✗, if any)
+function wireNotePop() {
+  $("noteSave").onclick = () => closeNotePop();
+  $("noteCancel").onclick = () => closeNotePop(false);
+  $("noteDelete").onclick = () => {
+    $("noteText").value = "";
+    for (const i of $("noteTags").querySelectorAll("input")) {
+      i.checked = false;
+    }
+    closeNotePop();
+  };
+  $("noteTags").innerHTML = NOTE_TAGS.map(
+    ([group, tags]) =>
+      `<fieldset><legend>${esc(group)}</legend>${tags
+        .map(([id, label]) => `<label><input type="checkbox" value="${id}"> ${esc(label)}</label>`)
+        .join("")}</fieldset>`
+  ).join("");
 }
 
 function openNotePop(btn) {
@@ -929,12 +961,18 @@ function openNotePop(btn) {
   syncProgressFromStorage();
   noteFor = h;
   const pop = $("notePop");
-  $("noteText").value = progressMarks.get(h)?.n || "";
+  const m = progressMarks.get(h);
+  $("noteText").value = m?.n || "";
+  for (const i of $("noteTags").querySelectorAll("input")) {
+    i.checked = Boolean(m?.t?.includes(i.value));
+  }
   pop.hidden = false;
   const r = btn.getBoundingClientRect(),
     w = pop.offsetWidth;
-  pop.style.left = `${Math.max(8, Math.min(r.left, innerWidth - w - 8))}px`;
+  const left = Math.max(8, Math.min(r.left, innerWidth - w - 8));
+  pop.style.left = `${left}px`;
   pop.style.top = `${r.bottom + 6}px`;
+  pop.style.setProperty("--ax", `${r.left + r.width / 2 - left}px`); // the arrow under the ✎
   $("noteText").focus();
 }
 
@@ -1455,6 +1493,7 @@ function init(data) {
   wireSettings(); // before applyState, so its weryf guard sees the restored showAI
   wireTitle();
   wireStats();
+  wireNotePop();
 
   applyState(); // restore filters from the URL hash (empty hash => same as a bare update())
 }
