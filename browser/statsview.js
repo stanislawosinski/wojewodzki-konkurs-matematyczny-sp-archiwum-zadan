@@ -828,7 +828,9 @@ function progressHtml(qs) {
         return (
           `<div class="st-row st-prow"><span class="st-row-label">${TRUD_LABELS[r.level]}</span>` +
           `<span class="st-bar">${bar}</span>` +
-          `<span class="st-row-n">${done ? `${pct(r.zrob / done)} zrobionych · ` : ""}✓ ${r.zrob} · ✗ ${r.blad}</span></div>`
+          // the two shares as complements, so the rounded pair always adds up to 100%
+          `<span class="st-row-n">✓ ${r.zrob}${done ? ` (${pct(r.zrob / done)})` : ""}</span>` +
+          `<span class="st-row-n">✗ ${r.blad}${done ? ` (${100 - Math.round((r.zrob / done) * 100)}%)` : ""}</span></div>`
         );
       })
       .join("")}</div>` +
@@ -843,13 +845,16 @@ function progressHtml(qs) {
 function noteStatsHtml(qs) {
   const tagsOf = new Map(qs.map(q => [q, progressMarks.get(q.hash)?.t || []]));
   const groups = NOTE_TAGS.map(([group, tags]) => {
+    // most frequent first within a group (stable sort keeps NOTE_TAGS order on ties); the
+    // label | bar | count columns are the ✓/✗ rows' above, so the bars line up with theirs
     const rows = tags
-      .map(([id, label]) => {
-        const list = qs.filter(q => tagsOf.get(q).includes(id));
-        return list.length
-          ? `<div class="st-row"><span class="st-row-label">${esc(label)}</span><span class="st-row-n">${list.length}</span>${levelBar(Difficulty.levelCounts(list), `data-uwagi="${id}"`)}</div>`
-          : "";
-      })
+      .map(([id, label]) => ({ id, label, list: qs.filter(q => tagsOf.get(q).includes(id)) }))
+      .filter(r => r.list.length)
+      .sort((a, b) => b.list.length - a.list.length)
+      .map(
+        ({ id, label, list }) =>
+          `<div class="st-row st-prow"><span class="st-row-label">${esc(label)}</span>${levelBar(Difficulty.levelCounts(list), `data-uwagi="${id}"`)}<span class="st-row-n">${list.length}</span></div>`
+      )
       .join("");
     return rows ? `<div class="st-row-group">${esc(group)}</div>${rows}` : "";
   }).join("");

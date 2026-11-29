@@ -1269,6 +1269,7 @@ html.dark .st-dual input::-moz-range-thumb {
 /* Moje postępy: the Notatki section under the ✓/✗ bars, its rows under their group names */
 .stats-view .st-subh {
   margin: 2rem 0 0.6rem;
+  padding: 0 0.3rem; /* the rows' own padding: the heading starts where their labels do */
 }
 .st-row-group {
   margin-top: 0.4rem;
@@ -1315,8 +1316,12 @@ html.dark .st-dual input::-moz-range-thumb {
   padding-left: 1.1rem;
   color: #555;
 }
+/* Moje postępy: the ✓/✗ rows and the Notatki rows share these columns, so their bars line up;
+   the label column fits the longest note situation ("dobry wynik, zła odpowiedź"), the two
+   count columns fit "✓ 1234 (100%)"; a Notatki row leaves the last one empty */
 .st-prow {
-  grid-template-columns: 8rem 1fr 17rem;
+  grid-template-columns: 11rem 1fr 6.5rem 6.5rem;
+  font-variant-numeric: tabular-nums;
 }
 .st-row-n {
   color: #777;
@@ -1358,12 +1363,19 @@ html.dark .st-dual input::-moz-range-thumb {
   outline: 1.5px solid currentColor;
 }
 @media (max-width: 600px) {
-  .st-row,
-  .st-prow {
+  .st-row {
     grid-template-columns: 1fr auto;
+  }
+  .st-prow {
+    grid-template-columns: 1fr auto auto;
   }
   .st-row .st-bar {
     grid-column: 1 / -1;
+  }
+
+  /* the counts stay on the label's line, the bar goes under them */
+  .st-prow .st-bar {
+    order: 1;
   }
 }
 
