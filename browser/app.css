@@ -1573,14 +1573,16 @@ html.dark .st-dual input::-moz-range-thumb {
 .sidebar {
   flex: 0 0 250px;
   position: sticky;
-  top: 2.6rem;
+  /* the topbar's height: any more and the sticky offset nudges the panel down by the
+     difference whenever the page is taller than the viewport, i.e. it jumps between views */
+  top: 2.5rem;
   align-self: flex-start;
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
 
-  /* fill from top:2.6rem down to the viewport's bottom edge and scroll internally, so the bottom
+  /* fill from top:2.5rem down to the viewport's bottom edge and scroll internally, so the bottom
      inputs stay reachable independently of the (much taller) question list. content-box, so the
-     content height also subtracts the 1rem+1.25rem vertical padding: 2.6 + 2.25 = 4.85rem */
-  height: calc(100vh - 4.85rem);
+     content height also subtracts the 1rem+1.25rem vertical padding: 2.5 + 2.25 = 4.75rem */
+  height: calc(100vh - 4.75rem);
   overflow: auto;
   scrollbar-width: thin;
   scrollbar-color: var(--scrollbar) transparent;
