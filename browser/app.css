@@ -1945,6 +1945,14 @@ select {
   border-top: 1px solid #e2e2e2;
   transform: translateX(-50%) rotate(45deg);
 }
+/* opened above the ✎: the arrow moves to the card's bottom edge, pointing down */
+#notePop.above::before {
+  top: auto;
+  bottom: -5px;
+  border: none;
+  border-right: 1px solid #e2e2e2;
+  border-bottom: 1px solid #e2e2e2;
+}
 #notePop[hidden] {
   display: none;
 }

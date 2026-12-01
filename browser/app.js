@@ -981,7 +981,13 @@ function openNotePop(btn) {
     w = pop.offsetWidth;
   const left = Math.max(8, Math.min(r.left, innerWidth - w - 8));
   pop.style.left = `${left}px`;
-  pop.style.top = `${r.bottom + 6}px`;
+
+  // below the ✎ by default; above it when the card doesn't fit underneath (a question near the
+  // viewport's bottom) and there is more room above
+  const ph = pop.offsetHeight,
+    above = r.bottom + 6 + ph > innerHeight - 8 && r.top > innerHeight - r.bottom;
+  pop.classList.toggle("above", above);
+  pop.style.top = `${above ? Math.max(8, r.top - 6 - ph) : r.bottom + 6}px`;
   pop.style.setProperty("--ax", `${r.left + r.width / 2 - left}px`); // the arrow under the ✎
   $("noteText").focus();
 }
