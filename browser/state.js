@@ -54,6 +54,11 @@ let page = 1;
 const STATS_VIEWS = ["arkusze", "mapa", "etapy", "dzialy", "postepy", "skala"];
 let statsTab = null;
 
+// Arkusze: the grid cell clicked to pin its paper profile, "stage|woj|year" — hash key
+// "arkusz" (wire format), so a shared URL opens with that profile under the grid. A hovered
+// cell only shows its profile; it never reaches the URL. Reassigned by statsview.js.
+let statsPinned = null;
+
 // Eksperymenty toggles (settings popup, localStorage-persisted). showAI: reveal the AI verification
 // (Weryfikacja facet + AI answers/key status), on by default. vectorPriority: figures default to the
 // SVG redraw (△ then switches to PNG) instead of the reverse, on by default. The false inits here are
@@ -363,6 +368,9 @@ function serialize() {
   if (statsTab) {
     o.widok = [statsTab];
   }
+  if (statsTab === "arkusze" && statsPinned) {
+    o.arkusz = [statsPinned];
+  }
   return o;
 }
 
@@ -425,6 +433,7 @@ function restoreViewState(o) {
   kolSel.value = kol === "latwe" || kol === "trudne" ? kol : "";
   const widok = (o.widok || [])[0];
   statsTab = STATS_VIEWS.includes(widok) ? widok : null;
+  statsPinned = (o.arkusz || [])[0]?.split("|").length === 3 ? o.arkusz[0] : null;
 }
 
 function applyState() {

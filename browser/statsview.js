@@ -70,7 +70,15 @@ const WOJ_NAMES = {
 
 // in-memory detail state (stage per tab, opened cell, map years): survives switching to the list and
 // back within a session, not a reload; the tab itself is statsTab (URL)
-const statsUi = { stage: null, mapStage: null, cell: null, from: null, to: null, openCat: null };
+const statsUi = {
+  stage: null,
+  mapStage: null,
+  cell: null,
+  pinSeen: null, // the statsPinned (URL) last applied to stage/cell, so Back/a pasted URL re-applies
+  from: null,
+  to: null,
+  openCat: null
+};
 
 // papers over the whole bank: the fixed yardstick for "harder than X% of papers"
 let bankPapersCache = null;
@@ -170,6 +178,13 @@ function gridHtml(ps) {
   const stages = stagesIn(ps);
   if (!stages.length) {
     return '<p class="st-empty">Brak ocenionych zadań w tym widoku.</p>';
+  }
+  if (statsPinned !== statsUi.pinSeen) {
+    statsUi.pinSeen = statsPinned;
+    if (statsPinned) {
+      statsUi.cell = statsPinned;
+      statsUi.stage = statsPinned.split("|")[0]; // the grid of the pinned paper's stage
+    }
   }
   const stage = pickStage("stage", stages, stages[0]); // szkolny first, when the filters let it through
   return `<div class="st-gridrow">${stageRadiosHtml("stage", stages)}${gridSvg(ps, stage)}${scaleLegendHtml(
@@ -326,6 +341,7 @@ function onCellHover(e) {
   // a short pause before the card opens, so passing over the bars doesn't flash it; once open
   // it follows from bar to bar at once
   const qbar = e.target.closest("[data-q]");
+  barHighlight(qbar?.dataset.q);
   if (!qbar) {
     hideQPop();
   } else if (qPop && !qPop.hidden) {
@@ -453,6 +469,19 @@ function showQPop(bar) {
   qPop.style.cssText =
     `left:${left}px;--ax:${r.left + r.width / 2 - left}px;` +
     (above ? `bottom:${innerHeight - r.top + 10}px` : `top:${r.bottom + 10}px`);
+}
+// the hovered question's bars (all its parts) light up at once, ahead of the card's delay
+function barHighlight(hash) {
+  for (const b of statsBody.querySelectorAll(".st-svg .hl")) {
+    if (b.dataset.q !== hash) {
+      b.classList.remove("hl");
+    }
+  }
+  if (hash) {
+    for (const b of statsBody.querySelectorAll(`.st-svg [data-q="${CSS.escape(hash)}"]`)) {
+      b.classList.add("hl");
+    }
+  }
 }
 const hideQPop = () => {
   clearTimeout(qPopTimer);
@@ -931,7 +960,7 @@ let statsPapers = [];
 // switch the main area: null = the list, else a stats tab (a pushed history entry)
 function setView(tab) {
   statsTab = tab;
-  statsUi.cell = null;
+  statsUi.cell = statsUi.pinSeen = statsPinned = null;
   writeUrl(true);
   update();
   scrollTo(0, 0);
@@ -1000,15 +1029,18 @@ function onStatsClick(e) {
   }
   if (t.dataset.tab) {
     statsTab = t.dataset.tab;
-    statsUi.cell = null;
+    statsUi.cell = statsUi.pinSeen = statsPinned = null;
     writeUrl(false); // tabs within the view replace, like the other non-filter state
   } else if (t.dataset.stage) {
     statsUi[t.dataset.key] = t.dataset.stage;
     if (t.dataset.key === "stage") {
-      statsUi.cell = null; // a profile from another stage under this grid would mislead
+      statsUi.cell = statsUi.pinSeen = statsPinned = null; // a profile from another stage under this grid would mislead
+      writeUrl(false);
     }
   } else if (t.dataset.cell) {
     clearTimeout(hoverTimer);
+    statsPinned = statsUi.pinSeen = t.dataset.cell; // a click pins it in the URL, to share
+    writeUrl(false);
     return showProfile(t.dataset.cell);
   } else if (t.dataset.open) {
     return openPaper(t.dataset.open);
@@ -1032,6 +1064,7 @@ function wireStats() {
   statsBody.addEventListener("mouseover", onCellHover);
   statsBody.addEventListener("mouseleave", () => {
     mapHighlight(null);
+    barHighlight(null);
     hideQPop();
   });
 
