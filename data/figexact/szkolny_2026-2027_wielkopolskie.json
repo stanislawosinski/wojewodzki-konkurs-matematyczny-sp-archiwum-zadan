@@ -1,0 +1,95 @@
+{
+ "szkolny_2026-2027_wielkopolskie_q12": [
+  {
+   "notatka": "Wszystkie oznaczone odcinki (4, 8, 6, 5, 13, 3, 2) narysowano w tej samej skali; pozostałe długości nie są wyznaczone.",
+   "ocena": "dokladny",
+   "rodzaj": [],
+   "rysunek": "szkolny_2026-2027_wielkopolskie_q12_fig1.png",
+   "wlasnosci": [
+    {
+     "co": "długości oznaczonych odcinków (px na jednostkę)",
+     "na_rysunku": "55,2–56,4 px (±1%)",
+     "z_danych": "jednakowa skala"
+    }
+   ]
+  }
+ ],
+ "szkolny_2026-2027_wielkopolskie_q20": [
+  {
+   "notatka": "Bok kwadratu ma 14 cm, więc |AF| = 5/14 boku; na rysunku AF to tylko 1/5 boku (prawie 2 razy za krótki).",
+   "ocena": "ukrywa",
+   "rodzaj": [
+    "ukrywa"
+   ],
+   "rysunek": "szkolny_2026-2027_wielkopolskie_q20_fig1.png",
+   "wlasnosci": [
+    {
+     "co": "|AB|:|BC|",
+     "dokladny": "1,00",
+     "na_rysunku": "1,00",
+     "z_danych": "1"
+    },
+    {
+     "co": "|AE|:|AB|",
+     "dokladny": "0,571",
+     "na_rysunku": "0,563",
+     "z_danych": "0,571 (8/14)"
+    },
+    {
+     "co": "|AF|:|AB|",
+     "dokladny": "0,357",
+     "na_rysunku": "0,201",
+     "z_danych": "0,357 (5/14)"
+    },
+    {
+     "co": "|AE|:|AF|",
+     "dokladny": "1,60",
+     "na_rysunku": "2,81",
+     "z_danych": "1,60"
+    }
+   ]
+  }
+ ],
+ "szkolny_2026-2027_wielkopolskie_q6": [
+  {
+   "notatka": "Kąt D narysowano jako ok. 37,5° zamiast 30°, przez co szukany kąt B wygląda na 22,6°, a ma 15°.",
+   "ocena": "ukrywa",
+   "rodzaj": [
+    "ukrywa"
+   ],
+   "rysunek": "szkolny_2026-2027_wielkopolskie_q6_fig1.png",
+   "wlasnosci": [
+    {
+     "co": "∠ADC",
+     "dokladny": "30,0°",
+     "na_rysunku": "37,5°",
+     "z_danych": "30°"
+    },
+    {
+     "co": "∠DAB",
+     "dokladny": "90,0°",
+     "na_rysunku": "90,0°",
+     "z_danych": "90°"
+    },
+    {
+     "co": "|AD|:|AB|",
+     "dokladny": "1,00",
+     "na_rysunku": "0,93",
+     "z_danych": "1"
+    },
+    {
+     "co": "|CD|:|AB|",
+     "dokladny": "1,00",
+     "na_rysunku": "0,95",
+     "z_danych": "1"
+    },
+    {
+     "co": "∠ABC",
+     "dokladny": "15,0°",
+     "na_rysunku": "22,6°",
+     "z_danych": "15°"
+    }
+   ]
+  }
+ ]
+}

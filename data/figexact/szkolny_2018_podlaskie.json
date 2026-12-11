@@ -1,0 +1,74 @@
+{
+ "szkolny_2018_podlaskie_q4": [
+  {
+   "notatka": "Wszystkie kąty proste, dłuższe boki ok. 114, krótsze ok. 58 — stosunek ≈2, tylko drobne niedokładności odręczne.",
+   "ocena": "dokladny",
+   "rodzaj": [],
+   "rysunek": "szkolny_2018_podlaskie_q4_fig1.png",
+   "wlasnosci": [
+    {
+     "co": "kąty",
+     "na_rysunku": "90°",
+     "z_danych": "90°"
+    },
+    {
+     "co": "bok dłuższy : krótszy",
+     "na_rysunku": "1,95 (średnio)",
+     "z_danych": "2"
+    }
+   ]
+  }
+ ],
+ "szkolny_2018_podlaskie_q6": [
+  {
+   "notatka": "Oś liczbowa — dane odczytuje się z rysunku, nie ma figury do wyprostowania.",
+   "ocena": "nie-dotyczy",
+   "rodzaj": [],
+   "rysunek": "szkolny_2018_podlaskie_q6_fig1.png",
+   "wlasnosci": []
+  }
+ ],
+ "szkolny_2018_podlaskie_q8": [
+  {
+   "notatka": "Kąt BDC wygląda na prosty (88,5°), a ma 99° — kąt rozwarty; AB jest wyraźnie dłuższe od BD, choć są równe.",
+   "ocena": "falsz",
+   "rodzaj": [
+    "ukrywa",
+    "falsz"
+   ],
+   "rysunek": "szkolny_2018_podlaskie_q8_fig1.png",
+   "wlasnosci": [
+    {
+     "co": "∠BAD",
+     "dokladny": "27,0°",
+     "na_rysunku": "29,2°",
+     "z_danych": "27°"
+    },
+    {
+     "co": "|AD|:|CD|",
+     "dokladny": "1,00",
+     "na_rysunku": "1,00",
+     "z_danych": "1"
+    },
+    {
+     "co": "|AB|:|BD|",
+     "dokladny": "1,00",
+     "na_rysunku": "1,12",
+     "z_danych": "1"
+    },
+    {
+     "co": "∠ADB",
+     "dokladny": "27,0°",
+     "na_rysunku": "33,1°",
+     "z_danych": "27°"
+    },
+    {
+     "co": "∠BDC",
+     "dokladny": "99,0°",
+     "na_rysunku": "88,5°",
+     "z_danych": "99°"
+    }
+   ]
+  }
+ ]
+}

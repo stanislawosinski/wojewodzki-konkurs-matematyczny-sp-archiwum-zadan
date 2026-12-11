@@ -1,0 +1,128 @@
+{
+ "rejonowy_2024_lodzkie_q5": [
+  {
+   "notatka": "Dla x=5: AB=24, CD=9, wysokość 4. Na rysunku trapez ponad 3 razy za wysoki, a odcinek 2x prawie równy x.",
+   "ocena": "ukrywa",
+   "rodzaj": [
+    "ukrywa"
+   ],
+   "rysunek": "rejonowy_2024_lodzkie_q5_fig1.png",
+   "wlasnosci": [
+    {
+     "co": "wysokość:|AB|",
+     "dokladny": "0,167",
+     "na_rysunku": "0,524",
+     "z_danych": "4:24 (0,167)"
+    },
+    {
+     "co": "|CD|:|AB|",
+     "dokladny": "0,375",
+     "na_rysunku": "0,466",
+     "z_danych": "9:24 (0,375)"
+    },
+    {
+     "co": "odcinek 2x : odcinek x",
+     "dokladny": "2,00",
+     "na_rysunku": "1,14",
+     "z_danych": "2"
+    },
+    {
+     "co": "odcinek x : |AB|",
+     "dokladny": "0,208",
+     "na_rysunku": "0,246",
+     "z_danych": "5:24 (0,208)"
+    },
+    {
+     "co": "kąt przy spodku wysokości",
+     "dokladny": "90,0°",
+     "na_rysunku": "90,7°",
+     "z_danych": "90°"
+    }
+   ]
+  }
+ ],
+ "rejonowy_2024_lodzkie_q7": [
+  {
+   "notatka": "Skan ściśnięty w poziomie: kąt prosty EDC ma ok. 99°, 60° ma 53°, 45° ma 50°, BD wyraźnie dłuższe niż BC. Kotwica: AC.",
+   "ocena": "ukrywa",
+   "rodzaj": [
+    "ukrywa"
+   ],
+   "rysunek": "rejonowy_2024_lodzkie_q7_fig1.png",
+   "wlasnosci": [
+    {
+     "co": "∠ADB",
+     "dokladny": "30,0°",
+     "na_rysunku": "25,8°",
+     "z_danych": "30°"
+    },
+    {
+     "co": "∠DCB",
+     "dokladny": "45,0°",
+     "na_rysunku": "50,3°",
+     "z_danych": "45°"
+    },
+    {
+     "co": "∠DEC",
+     "dokladny": "60,0°",
+     "na_rysunku": "53,4°",
+     "z_danych": "60°"
+    },
+    {
+     "co": "∠EDC",
+     "dokladny": "90,0°",
+     "na_rysunku": "98,6°",
+     "z_danych": "90°"
+    },
+    {
+     "co": "∠DBA",
+     "dokladny": "90,0°",
+     "na_rysunku": "91,1°",
+     "z_danych": "90°"
+    },
+    {
+     "co": "|BD|:|AB|",
+     "dokladny": "1,73",
+     "na_rysunku": "2,05",
+     "z_danych": "√3 ≈ 1,73"
+    },
+    {
+     "co": "|BC|:|BD|",
+     "dokladny": "1,00",
+     "na_rysunku": "0,85",
+     "z_danych": "1"
+    }
+   ]
+  }
+ ],
+ "rejonowy_2024_lodzkie_q8": [
+  {
+   "notatka": "Względem osi rysunek dokładny; jednostka na osi x ok. 8% krótsza niż na y, więc kwadrat lekko wydłużony w pionie.",
+   "ocena": "dokladny",
+   "rodzaj": [],
+   "rysunek": "rejonowy_2024_lodzkie_q8_fig1.png",
+   "wlasnosci": [
+    {
+     "co": "wierzchołki (±2,0), (0,±2) na osiach",
+     "na_rysunku": "tak",
+     "z_danych": "tak"
+    },
+    {
+     "co": "koło styczne do boków kwadratu",
+     "na_rysunku": "tak",
+     "z_danych": "tak"
+    },
+    {
+     "co": "przekątna pozioma : pionowa",
+     "na_rysunku": "0,92",
+     "z_danych": "1"
+    },
+    {
+     "co": "kąt kwadratu przy (2,0)",
+     "na_rysunku": "94,6°",
+     "z_danych": "90°"
+    }
+   ]
+  }
+ ]
+}

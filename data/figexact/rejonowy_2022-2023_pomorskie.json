@@ -1,0 +1,68 @@
+{
+ "rejonowy_2022-2023_pomorskie_q2": [
+  {
+   "notatka": "Trapez prostokątny zgodny z danymi; stosunki boków w granicach ok. 4–7%.",
+   "ocena": "dokladny",
+   "rodzaj": [],
+   "rysunek": "rejonowy_2022-2023_pomorskie_q2_fig1.png",
+   "wlasnosci": [
+    {
+     "co": "∠ABC",
+     "na_rysunku": "90,0°",
+     "z_danych": "90°"
+    },
+    {
+     "co": "∠DCB",
+     "na_rysunku": "90,0°",
+     "z_danych": "90°"
+    },
+    {
+     "co": "|DC|:|CB|",
+     "na_rysunku": "1,00",
+     "z_danych": "1"
+    },
+    {
+     "co": "|AB|:|CB|",
+     "na_rysunku": "2,24",
+     "z_danych": "2,33"
+    },
+    {
+     "co": "|CS|:|CB|",
+     "na_rysunku": "0,80",
+     "z_danych": "0,75"
+    }
+   ]
+  }
+ ],
+ "rejonowy_2022-2023_pomorskie_q5": [
+  {
+   "notatka": "Kąt α wygląda na prosty (89°), a wynosi 78°; kąt 18° narysowano jako ok. 27°. Proste a, b i punkt P zostały na miejscu.",
+   "ocena": "falsz",
+   "rodzaj": [
+    "ukrywa",
+    "falsz"
+   ],
+   "rysunek": "rejonowy_2022-2023_pomorskie_q5_fig1.png",
+   "wlasnosci": [
+    {
+     "co": "kąt przy A (z prostą a)",
+     "dokladny": "60,0°",
+     "na_rysunku": "62,7°",
+     "z_danych": "60°"
+    },
+    {
+     "co": "kąt przy B (z prostą b)",
+     "dokladny": "18,0°",
+     "na_rysunku": "26,6°",
+     "z_danych": "18°"
+    },
+    {
+     "co": "α (∠APB)",
+     "dokladny": "78,0°",
+     "na_rysunku": "89,3°",
+     "z_danych": "78°"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,41 @@
+{
+ "szkolny_2024_mazowieckie_q5": [
+  {
+   "notatka": "Schemat trasy (łuki), nie figura do wyprostowania; łuk KS to ok. 0,44 trasy, zgodnie z 4/9.",
+   "ocena": "nie-dotyczy",
+   "rodzaj": [],
+   "rysunek": "szkolny_2024_mazowieckie_q5_fig1.png",
+   "wlasnosci": []
+  }
+ ],
+ "szkolny_2024_mazowieckie_q6": [
+  {
+   "notatka": "Schodki 7×7, AB:BC ≈ 1,34 wobec 9:7 ≈ 1,29 (różnica ok. 4%) — w granicach tolerancji.",
+   "ocena": "dokladny",
+   "rodzaj": [],
+   "rysunek": "szkolny_2024_mazowieckie_q6_fig1.png",
+   "wlasnosci": [
+    {
+     "co": "∠ABC",
+     "na_rysunku": "90,0°",
+     "z_danych": "90°"
+    },
+    {
+     "co": "|AB|:|BC|",
+     "na_rysunku": "1,34",
+     "z_danych": "1,29"
+    },
+    {
+     "co": "wysokość schodka : szerokość schodka",
+     "na_rysunku": "1,34",
+     "z_danych": "1,29"
+    },
+    {
+     "co": "liczba schodków (po 7 odcinków w każdym kierunku)",
+     "na_rysunku": "7",
+     "z_danych": "7"
+    }
+   ]
+  }
+ ]
+}

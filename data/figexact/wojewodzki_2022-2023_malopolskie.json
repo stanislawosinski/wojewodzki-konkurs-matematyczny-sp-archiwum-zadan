@@ -1,0 +1,98 @@
+{
+ "wojewodzki_2022-2023_malopolskie_q15": [
+  {
+   "notatka": "Stosunek a:b jest dowolny; kąt prosty, kwadraty i środki P, Q, R narysowane dokładnie.",
+   "ocena": "nieokreslony",
+   "rodzaj": [],
+   "rysunek": "wojewodzki_2022-2023_malopolskie_q15_fig1.png",
+   "wlasnosci": [
+    {
+     "co": "∠ACB",
+     "na_rysunku": "90,0°",
+     "z_danych": "90°"
+    },
+    {
+     "co": "kąty kwadratu AFGB",
+     "na_rysunku": "89,7°–90,3°",
+     "z_danych": "90°"
+    },
+    {
+     "co": "boki kwadratu AFGB (max:min)",
+     "na_rysunku": "1,005",
+     "z_danych": "1"
+    },
+    {
+     "co": "∠AQB (Q środek kwadratu)",
+     "na_rysunku": "89,7°",
+     "z_danych": "90°"
+    },
+    {
+     "co": "|QA|:|QB|",
+     "na_rysunku": "1,00",
+     "z_danych": "1"
+    }
+   ]
+  }
+ ],
+ "wojewodzki_2022-2023_malopolskie_q2": [
+  {
+   "notatka": "Cień narysowany jako ok. 0,43 odległości od latarni, a powinien być 0,27; promień jest za płaski (18° zamiast 22°).",
+   "ocena": "ukrywa",
+   "rodzaj": [
+    "ukrywa"
+   ],
+   "rysunek": "wojewodzki_2022-2023_malopolskie_q2_fig1.png",
+   "wlasnosci": [
+    {
+     "co": "odległość:cień",
+     "dokladny": "3,70",
+     "na_rysunku": "2,35",
+     "z_danych": "15,75:4,25 = 3,71"
+    },
+    {
+     "co": "wzrost:cień (1,7:4,25)",
+     "dokladny": "0,40",
+     "na_rysunku": "0,30",
+     "z_danych": "0,40"
+    },
+    {
+     "co": "latarnia:(cień+odległość)",
+     "dokladny": "0,40",
+     "na_rysunku": "0,32",
+     "z_danych": "8:20 = 0,40"
+    },
+    {
+     "co": "kąt padania promienia",
+     "dokladny": "21,8°",
+     "na_rysunku": "17,7°",
+     "z_danych": "21,8°"
+    }
+   ]
+  }
+ ],
+ "wojewodzki_2022-2023_malopolskie_q6": [
+  {
+   "notatka": "Kąty 30° i 45° narysowane dokładnie, stosunek |AB|:|AG| też się zgadza.",
+   "ocena": "dokladny",
+   "rodzaj": [],
+   "rysunek": "wojewodzki_2022-2023_malopolskie_q6_fig1.png",
+   "wlasnosci": [
+    {
+     "co": "∠GAB",
+     "na_rysunku": "30,0°",
+     "z_danych": "30°"
+    },
+    {
+     "co": "kąt zewnętrzny przy B",
+     "na_rysunku": "45,0°",
+     "z_danych": "45°"
+    },
+    {
+     "co": "|AB|:|AG|",
+     "na_rysunku": "0,366",
+     "z_danych": "(√3−1)/2 ≈ 0,366"
+    }
+   ]
+  }
+ ]
+}

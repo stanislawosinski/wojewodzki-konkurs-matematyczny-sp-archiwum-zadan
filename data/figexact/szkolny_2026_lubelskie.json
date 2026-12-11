@@ -1,0 +1,83 @@
+{
+ "szkolny_2026_lubelskie_q15": [
+  {
+   "notatka": "Kąt α narysowany dokładnie jako 35°; pozostałe kąty nie są wyznaczone przez dane.",
+   "ocena": "dokladny",
+   "rodzaj": [],
+   "rysunek": "szkolny_2026_lubelskie_q15_fig1.png",
+   "wlasnosci": [
+    {
+     "co": "α",
+     "na_rysunku": "35,0°",
+     "z_danych": "35°"
+    }
+   ]
+  }
+ ],
+ "szkolny_2026_lubelskie_q16": [
+  {
+   "notatka": "Trójkąt jest dobry, ale prostokąt ma boki 40 i 10 (stosunek 4:1), a na rysunku tylko 2:1.",
+   "ocena": "ukrywa",
+   "rodzaj": [
+    "ukrywa"
+   ],
+   "rysunek": "szkolny_2026_lubelskie_q16_fig1.png",
+   "wlasnosci": [
+    {
+     "co": "|AB|:|BC|",
+     "dokladny": "4,00",
+     "na_rysunku": "2,00",
+     "z_danych": "4 (AB=40, BC=10)"
+    },
+    {
+     "co": "|BE|:|BC|",
+     "dokladny": "1,00",
+     "na_rysunku": "1,00",
+     "z_danych": "1"
+    },
+    {
+     "co": "|CE|:|BC|",
+     "dokladny": "1,00",
+     "na_rysunku": "0,99",
+     "z_danych": "1"
+    },
+    {
+     "co": "∠BEC",
+     "dokladny": "60,0°",
+     "na_rysunku": "60,3°",
+     "z_danych": "60°"
+    }
+   ]
+  }
+ ],
+ "szkolny_2026_lubelskie_q17": [
+  {
+   "notatka": "Przedłużenia mają po 2 długości boku, jak w danych; proporcje prostokąta są dowolne.",
+   "ocena": "dokladny",
+   "rodzaj": [],
+   "rysunek": "szkolny_2026_lubelskie_q17_fig1.png",
+   "wlasnosci": [
+    {
+     "co": "przedłużenie boku krótszego (N) : bok",
+     "na_rysunku": "1,99",
+     "z_danych": "2"
+    },
+    {
+     "co": "przedłużenie boku krótszego (L) : bok",
+     "na_rysunku": "2,01",
+     "z_danych": "2"
+    },
+    {
+     "co": "przedłużenie boku dłuższego (K) : bok",
+     "na_rysunku": "2,00",
+     "z_danych": "2"
+    },
+    {
+     "co": "przedłużenie boku dłuższego (M) : bok",
+     "na_rysunku": "2,00",
+     "z_danych": "2"
+    }
+   ]
+  }
+ ]
+}

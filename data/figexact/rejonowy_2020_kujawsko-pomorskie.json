@@ -1,0 +1,61 @@
+{
+ "rejonowy_2020_kujawsko-pomorskie_q12": [
+  {
+   "notatka": "Dane nie wyznaczają kształtu — suma kątów wynosi 360° dla dowolnej takiej łamanej; rysunek nie sugeruje fałszu.",
+   "ocena": "nieokreslony",
+   "rodzaj": [],
+   "rysunek": "rejonowy_2020_kujawsko-pomorskie_q12_fig1.png",
+   "wlasnosci": []
+  }
+ ],
+ "rejonowy_2020_kujawsko-pomorskie_q20": [
+  {
+   "notatka": "Cztery równe półokręgi o średnicy równej bokowi kwadratu, wewnętrzne stykają się w środku — zgodnie z danymi.",
+   "ocena": "dokladny",
+   "rodzaj": [],
+   "rysunek": "rejonowy_2020_kujawsko-pomorskie_q20_fig1.png",
+   "wlasnosci": [
+    {
+     "co": "promienie czterech półokręgów",
+     "na_rysunku": "139,7 / 140,3 px (różnica <1%)",
+     "z_danych": "równe"
+    },
+    {
+     "co": "końce półokręgów tworzą kwadrat (szer.:wys.)",
+     "na_rysunku": "1,00",
+     "z_danych": "1"
+    },
+    {
+     "co": "wewnętrzne półokręgi stykają się w środku",
+     "na_rysunku": "tak (luka ok. 1 px)",
+     "z_danych": "tak"
+    }
+   ]
+  }
+ ],
+ "rejonowy_2020_kujawsko-pomorskie_q6": [
+  {
+   "notatka": "Prostokąt 2:1 i trójkąt równoboczny AOD narysowane dokładnie.",
+   "ocena": "dokladny",
+   "rodzaj": [],
+   "rysunek": "rejonowy_2020_kujawsko-pomorskie_q6_fig1.png",
+   "wlasnosci": [
+    {
+     "co": "|AB|:|AD|",
+     "na_rysunku": "2,00",
+     "z_danych": "10:5 = 2"
+    },
+    {
+     "co": "|AO|:|AD|",
+     "na_rysunku": "1,00",
+     "z_danych": "1"
+    },
+    {
+     "co": "∠AOD",
+     "na_rysunku": "60,0°",
+     "z_danych": "60°"
+    }
+   ]
+  }
+ ]
+}

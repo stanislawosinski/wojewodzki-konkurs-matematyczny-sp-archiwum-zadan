@@ -1,0 +1,71 @@
+{
+ "wojewodzki_2021_mazowieckie_q10": [
+  {
+   "notatka": "Dowolny równoległobok i dowolny romb w środku; wycięty romb (tu kwadrat) ma równe boki, nic fałszywego nie sugeruje.",
+   "ocena": "nieokreslony",
+   "rodzaj": [],
+   "rysunek": "wojewodzki_2021_mazowieckie_q10_fig1.png",
+   "wlasnosci": []
+  }
+ ],
+ "wojewodzki_2021_mazowieckie_q2": [
+  {
+   "notatka": "Sześciokąt lekko spłaszczony (wysokość o ok. 8% za mała, kąt przy W ok. 115°) — W leży niżej niż 4√3. Odchyłka niewielka.",
+   "ocena": "ukrywa",
+   "rodzaj": [
+    "ukrywa"
+   ],
+   "rysunek": "wojewodzki_2021_mazowieckie_q2_fig1.png",
+   "wlasnosci": [
+    {
+     "co": "∠ przy W",
+     "dokladny": "120,0°",
+     "na_rysunku": "115,5°",
+     "z_danych": "120°"
+    },
+    {
+     "co": "bok skośny : bok poziomy",
+     "dokladny": "1,00",
+     "na_rysunku": "0,95",
+     "z_danych": "1"
+    },
+    {
+     "co": "wysokość : szerokość",
+     "dokladny": "0,866",
+     "na_rysunku": "0,794",
+     "z_danych": "0,866"
+    }
+   ]
+  }
+ ],
+ "wojewodzki_2021_mazowieckie_q4": [
+  {
+   "notatka": "Promienie kółek (202,9; 101,5; 50,8; 25,4; 12,7) maleją dokładnie dwukrotnie, wspólny punkt styczności.",
+   "ocena": "dokladny",
+   "rodzaj": [],
+   "rysunek": "wojewodzki_2021_mazowieckie_q4_fig1.png",
+   "wlasnosci": [
+    {
+     "co": "r1:r2",
+     "na_rysunku": "2,00",
+     "z_danych": "2"
+    },
+    {
+     "co": "r2:r3",
+     "na_rysunku": "2,00",
+     "z_danych": "2"
+    },
+    {
+     "co": "r3:r4",
+     "na_rysunku": "2,00",
+     "z_danych": "2"
+    },
+    {
+     "co": "r4:r5",
+     "na_rysunku": "2,00",
+     "z_danych": "2"
+    }
+   ]
+  }
+ ]
+}

@@ -2473,6 +2473,51 @@ select {
   max-width: 100%;
   height: auto;
   margin: 0.4rem 0;
+  transition: opacity 0.6s;
+}
+
+/* exact-figure overlay: stretched over the original's box (minus its margin), faded in by 📐 */
+.figwrap {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+}
+.figwrap .fig {
+  display: block;
+}
+.fig-exact {
+  position: absolute;
+  top: 0.4rem;
+  left: 0;
+  width: 100%;
+  height: calc(100% - 0.8rem);
+  opacity: 0;
+  transition: opacity 0.6s;
+  pointer-events: none;
+}
+.q.fx-on .figwrap .fig {
+  opacity: 0.3;
+}
+.q.fx-on .fig-exact {
+  opacity: 1;
+}
+.fxtoggle {
+  margin-left: 0.8em;
+  padding: 0.1em 0.5em;
+  font-size: 0.75em;
+  vertical-align: 0.1em;
+  cursor: pointer;
+}
+.fx-note {
+  font-size: 0.9em;
+}
+@media print {
+  .fig-exact {
+    display: none;
+  }
+  .q.fx-on .figwrap .fig {
+    opacity: 1;
+  }
 }
 ul,
 ol.choices {
@@ -3650,7 +3695,8 @@ body.hide-mental .mental-toggle {
      and mix-blend-mode:screen composites the now-black background away entirely — the page
      background shows through, so the figures need no card and track any future palette.
      PNG crops (scanned paper) keep the white card above — inverted raster looks bad. */
-  html.dark .fig[src$=".svg"] {
+  html.dark .fig[src$=".svg"],
+  html.dark .fig-exact {
     filter: invert(1) hue-rotate(180deg) brightness(0.88);
     mix-blend-mode: screen;
     background: none;

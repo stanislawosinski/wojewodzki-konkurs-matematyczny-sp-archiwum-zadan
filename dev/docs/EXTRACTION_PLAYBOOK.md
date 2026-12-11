@@ -198,3 +198,8 @@ the `competition` string (gimnazjum if it contains "gimnaz", else podstawowa).
   `trud`/`trud_pct`/`trud_pct_etap`/`trud_n`. New papers: `difficulty-prepare.py` filtered to
   them → `difficulty.workflow.mjs` → `difficulty-collect.py` → `difficulty-fit.py`. Recipe:
   `data/difficulty/README.md` ("Jak ocenić kolejne zadania").
+- **Rysunki dokładne (exact figures)** — Opus measures each plane-geometry redraw
+  (`dev/scripts/figmeasure.py`) against what the data determine and draws an exact overlay where
+  it is clearly off → `data/figexact/` + `browser/figures/exact/`, merged into
+  `figexact`/`fx_note`. New papers: `figexact-prepare.py` → `figexact.workflow.mjs` →
+  `figexact-collect.py`. Recipe: `data/figexact/README.md`.

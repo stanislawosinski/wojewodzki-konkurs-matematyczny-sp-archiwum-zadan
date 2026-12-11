@@ -1,0 +1,102 @@
+{
+ "wojewodzki_2019-2020_slaskie_q1": [
+  {
+   "notatka": "Krzyżówka (siatka okienek), nie figura geometryczna.",
+   "ocena": "nie-dotyczy",
+   "rodzaj": [],
+   "rysunek": "wojewodzki_2019-2020_slaskie_q1_fig1.png",
+   "wlasnosci": []
+  }
+ ],
+ "wojewodzki_2019-2020_slaskie_q13": [
+  {
+   "notatka": "Trójkąt ABC dowolny; symetrie względem A, B, C narysowane dokładnie.",
+   "ocena": "dokladny",
+   "rodzaj": [],
+   "rysunek": "wojewodzki_2019-2020_slaskie_q13_fig1.png",
+   "wlasnosci": [
+    {
+     "co": "A środkiem CC′",
+     "na_rysunku": "tak (odchyłka <1 px)",
+     "z_danych": "tak"
+    },
+    {
+     "co": "C środkiem BB′",
+     "na_rysunku": "tak (odchyłka <1 px)",
+     "z_danych": "tak"
+    },
+    {
+     "co": "B środkiem AA′",
+     "na_rysunku": "tak (odchyłka <1 px)",
+     "z_danych": "tak"
+    }
+   ]
+  }
+ ],
+ "wojewodzki_2019-2020_slaskie_q17": [
+  {
+   "notatka": "Kąt 30°, kąt prosty i łuk o promieniu równym przyprostokątnej narysowane wiernie; wycinek ma 60°.",
+   "ocena": "dokladny",
+   "rodzaj": [],
+   "rysunek": "wojewodzki_2019-2020_slaskie_q17_fig1.png",
+   "wlasnosci": [
+    {
+     "co": "kąt prosty",
+     "na_rysunku": "90,0°",
+     "z_danych": "90°"
+    },
+    {
+     "co": "kąt naprzeciw przyprostokątnej 4 cm",
+     "na_rysunku": "30,0°",
+     "z_danych": "30°"
+    },
+    {
+     "co": "promień łuku : przyprostokątna",
+     "na_rysunku": "1,00",
+     "z_danych": "1"
+    },
+    {
+     "co": "∠CAD (wycinek)",
+     "na_rysunku": "59,9°",
+     "z_danych": "60°"
+    }
+   ]
+  }
+ ],
+ "wojewodzki_2019-2020_slaskie_q7": [
+  {
+   "notatka": "Odcinki x są równe, ale kąt 63° ma ok. 57°, a α tylko ok. 43° zamiast 72° — rysunek podsuwa złą odpowiedź.",
+   "ocena": "ukrywa",
+   "rodzaj": [
+    "ukrywa"
+   ],
+   "rysunek": "wojewodzki_2019-2020_slaskie_q7_fig1.png",
+   "wlasnosci": [
+    {
+     "co": "kąt 63° (przy lewym wierzchołku)",
+     "dokladny": "63,0°",
+     "na_rysunku": "56,6°",
+     "z_danych": "63°"
+    },
+    {
+     "co": "kąt między ramionami x (w punkcie przecięcia)",
+     "dokladny": "54,0°",
+     "na_rysunku": "69,2°",
+     "z_danych": "54°"
+    },
+    {
+     "co": "α",
+     "dokladny": "72,0°",
+     "na_rysunku": "42,6°",
+     "z_danych": "72°"
+    },
+    {
+     "co": "cztery odcinki x (max:min)",
+     "dokladny": "1,00",
+     "na_rysunku": "1,04",
+     "z_danych": "1"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,98 @@
+{
+ "rejonowy_2014-2015_malopolskie_q10": [
+  {
+   "notatka": "Kwadrat i trójkąt równoboczny narysowane dokładnie; kąt EBC ma na rysunku 15°.",
+   "ocena": "dokladny",
+   "rodzaj": [],
+   "rysunek": "rejonowy_2014-2015_malopolskie_q10_fig1.png",
+   "wlasnosci": [
+    {
+     "co": "|CB|:|CD|",
+     "na_rysunku": "1,00",
+     "z_danych": "1"
+    },
+    {
+     "co": "∠DCE",
+     "na_rysunku": "60,0°",
+     "z_danych": "60°"
+    },
+    {
+     "co": "|CE|:|CD|",
+     "na_rysunku": "1,00",
+     "z_danych": "1"
+    },
+    {
+     "co": "∠EBC",
+     "na_rysunku": "15,0°",
+     "z_danych": "15°"
+    }
+   ]
+  }
+ ],
+ "rejonowy_2014-2015_malopolskie_q11": [
+  {
+   "notatka": "Z równości pól x=19/3, więc x+2≈8,3 — przyprostokątne prawie równe; na rysunku x+2 jest 1,5 raza dłuższe od 8.",
+   "ocena": "ukrywa",
+   "rodzaj": [
+    "ukrywa"
+   ],
+   "rysunek": "rejonowy_2014-2015_malopolskie_q11_fig1.png",
+   "wlasnosci": [
+    {
+     "co": "kąt prosty trójkąta",
+     "dokladny": "90,2°",
+     "na_rysunku": "90,2°",
+     "z_danych": "90°"
+    },
+    {
+     "co": "(x+2):8 (x=19/3)",
+     "dokladny": "1,04",
+     "na_rysunku": "1,48",
+     "z_danych": "1,04"
+    },
+    {
+     "co": "(x−3):10",
+     "dokladny": "0,333",
+     "na_rysunku": "0,337",
+     "z_danych": "0,333"
+    },
+    {
+     "co": "|x+2| trójkąta : |10| prostokąta (wspólna skala)",
+     "dokladny": "0,83",
+     "na_rysunku": "1,00",
+     "z_danych": "0,83"
+    }
+   ]
+  }
+ ],
+ "rejonowy_2014-2015_malopolskie_q13": [
+  {
+   "notatka": "Na rysunku |BE|:|EC|≈0,41 zamiast 1:3, a |BF|:|FD|≈0,87 zamiast 3:4 (z pól). Trójkąt ABC zostaje, E, D i F przesunięte.",
+   "ocena": "ukrywa",
+   "rodzaj": [
+    "ukrywa"
+   ],
+   "rysunek": "rejonowy_2014-2015_malopolskie_q13_fig1.png",
+   "wlasnosci": [
+    {
+     "co": "|BE|:|EC|",
+     "dokladny": "0,333",
+     "na_rysunku": "0,41",
+     "z_danych": "1:3 (0,333)"
+    },
+    {
+     "co": "|BF|:|FD| (z pól 3 i 4)",
+     "dokladny": "0,75",
+     "na_rysunku": "0,87",
+     "z_danych": "3:4 (0,75)"
+    },
+    {
+     "co": "|AD|:|DC|",
+     "dokladny": "0,80",
+     "na_rysunku": "0,89",
+     "z_danych": "4:5 (0,8)"
+    }
+   ]
+  }
+ ]
+}

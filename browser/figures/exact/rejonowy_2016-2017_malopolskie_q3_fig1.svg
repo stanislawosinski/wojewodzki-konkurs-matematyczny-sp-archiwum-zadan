@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="508" height="268" viewBox="0 0 508 268">
+
+  <!-- rectangle -->
+  <rect x="12.5" y="63.80" width="474.5" height="172.70" fill="none" stroke="#e03131" stroke-width="2"/>
+
+  <!-- diagonals -->
+  <line x1="12.5" y1="63.80" x2="487" y2="236.5" stroke="#e03131" stroke-width="1.6"/>
+  <line x1="487" y1="63.80" x2="12.5" y2="236.5" stroke="#e03131" stroke-width="1.6"/>
+
+  <!-- 140 degree sector at center -->
+  <path d="M 249.75,150.15 L 305.19,170.33 A 59,59 0 0 1 194.31,170.33 Z" fill="#eeeeee" fill-opacity="0.35" stroke="#e03131" stroke-width="1.6"/>
+
+  <!-- alpha sector at top-right corner -->
+  <path d="M 487,63.80 L 487.00,122.80 A 59,59 0 0 1 431.56,83.98 Z" fill="#eeeeee" fill-opacity="0.35" stroke="#e03131" stroke-width="1.6"/>
+
+  <text x="253" y="192.15" font-family="Helvetica,Arial,sans-serif" font-size="30" text-anchor="middle" fill="#e03131">140°</text>
+  <text x="469" y="101.30" font-family="Times New Roman,serif" font-size="26" text-anchor="middle" fill="#e03131">&#945;</text>
+</svg>

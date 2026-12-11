@@ -1,0 +1,117 @@
+{
+ "wojewodzki_2011_podkarpackie_q16": [
+  {
+   "notatka": "Wszystkie dane (38°, AC=CB, CD=DB) i szukany kąt 66° zgadzają się z rysunkiem.",
+   "ocena": "dokladny",
+   "rodzaj": [],
+   "rysunek": "wojewodzki_2011_podkarpackie_q16_fig1.png",
+   "wlasnosci": [
+    {
+     "co": "∠ABC",
+     "na_rysunku": "37,8°",
+     "z_danych": "38°"
+    },
+    {
+     "co": "|AC|:|BC|",
+     "na_rysunku": "1,00",
+     "z_danych": "1"
+    },
+    {
+     "co": "|CD|:|DB|",
+     "na_rysunku": "0,97",
+     "z_danych": "1"
+    },
+    {
+     "co": "∠ACD",
+     "na_rysunku": "65,1°",
+     "z_danych": "66°"
+    }
+   ]
+  }
+ ],
+ "wojewodzki_2011_podkarpackie_q20": [
+  {
+   "notatka": "Prostokąt narysowany za niski: AD:AB ≈ 0,39 zamiast 8:18 ≈ 0,44. Kotwica AB, D, E, C przesunięte w górę.",
+   "ocena": "ukrywa",
+   "rodzaj": [
+    "ukrywa"
+   ],
+   "rysunek": "wojewodzki_2011_podkarpackie_q20_fig1.png",
+   "wlasnosci": [
+    {
+     "co": "∠DAE",
+     "dokladny": "45,0°",
+     "na_rysunku": "45,5°",
+     "z_danych": "45°"
+    },
+    {
+     "co": "|AD|:|AB|",
+     "dokladny": "0,444",
+     "na_rysunku": "0,386",
+     "z_danych": "0,444 (8:18)"
+    },
+    {
+     "co": "|DE|:|AD|",
+     "dokladny": "1,00",
+     "na_rysunku": "0,90 (E w miejscu końca linii przerywanej)",
+     "z_danych": "1"
+    }
+   ]
+  }
+ ],
+ "wojewodzki_2011_podkarpackie_q8": [
+  {
+   "notatka": "Promienie małych okręgów są dowolne — kształt niewyznaczony; styczności narysowane poprawnie.",
+   "ocena": "nieokreslony",
+   "rodzaj": [],
+   "rysunek": "wojewodzki_2011_podkarpackie_q8_fig1.png",
+   "wlasnosci": [
+    {
+     "co": "|AB|+r_B : R (styczność wewn. B)",
+     "na_rysunku": "0,995",
+     "z_danych": "1"
+    },
+    {
+     "co": "|AC|+r_C : R (styczność wewn. C)",
+     "na_rysunku": "0,996",
+     "z_danych": "1"
+    },
+    {
+     "co": "|BC| : (r_B+r_C) (styczność B i C)",
+     "na_rysunku": "0,99",
+     "z_danych": "1"
+    }
+   ]
+  }
+ ],
+ "wojewodzki_2011_podkarpackie_q9": [
+  {
+   "notatka": "Kwadrat i środki boków P, Q narysowane dokładnie.",
+   "ocena": "dokladny",
+   "rodzaj": [],
+   "rysunek": "wojewodzki_2011_podkarpackie_q9_fig1.png",
+   "wlasnosci": [
+    {
+     "co": "|AB|:|BC|",
+     "na_rysunku": "1,00",
+     "z_danych": "1"
+    },
+    {
+     "co": "∠ABC",
+     "na_rysunku": "90,0°",
+     "z_danych": "90°"
+    },
+    {
+     "co": "|BP|:|PC|",
+     "na_rysunku": "1,00",
+     "z_danych": "1"
+    },
+    {
+     "co": "|DQ|:|QC|",
+     "na_rysunku": "1,00",
+     "z_danych": "1"
+    }
+   ]
+  }
+ ]
+}

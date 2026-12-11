@@ -1,0 +1,117 @@
+{
+ "wojewodzki_2026_mazowieckie_q2": [
+  {
+   "notatka": "Wszystkie dane kąty narysowane dokładnie; widać, że |BC|=|BH| i kąt DFC jest prosty — rysunek zgodny z danymi.",
+   "ocena": "dokladny",
+   "rodzaj": [],
+   "rysunek": "wojewodzki_2026_mazowieckie_q2_fig1.png",
+   "wlasnosci": [
+    {
+     "co": "∠EDG",
+     "na_rysunku": "144,8°",
+     "z_danych": "145°"
+    },
+    {
+     "co": "∠BCH",
+     "na_rysunku": "54,9°",
+     "z_danych": "55°"
+    },
+    {
+     "co": "∠CBG",
+     "na_rysunku": "70,0°",
+     "z_danych": "70°"
+    },
+    {
+     "co": "∠CHB",
+     "na_rysunku": "55,1°",
+     "z_danych": "55°"
+    },
+    {
+     "co": "|BC|:|BH|",
+     "na_rysunku": "1,00",
+     "z_danych": "1"
+    },
+    {
+     "co": "∠DFC",
+     "na_rysunku": "≈90°",
+     "z_danych": "90°"
+    },
+    {
+     "co": "AE⊥AB, AE⊥ED",
+     "na_rysunku": "90,0°",
+     "z_danych": "90°"
+    }
+   ]
+  }
+ ],
+ "wojewodzki_2026_mazowieckie_q5": [
+  {
+   "notatka": "Sześciokąt foremny narysowany dokładnie (boki 158 px, kąty 120°), B w początku układu, BF na osi y.",
+   "ocena": "dokladny",
+   "rodzaj": [],
+   "rysunek": "wojewodzki_2026_mazowieckie_q5_fig1.png",
+   "wlasnosci": [
+    {
+     "co": "|AB|:|BC|",
+     "na_rysunku": "1,00",
+     "z_danych": "1"
+    },
+    {
+     "co": "kąt wewnętrzny sześciokąta",
+     "na_rysunku": "120,0°",
+     "z_danych": "120°"
+    }
+   ]
+  }
+ ],
+ "wojewodzki_2026_mazowieckie_q7": [
+  {
+   "notatka": "Na rysunku E leży za wysoko: |AE| to ok. 1/3 boku zamiast 1/4 (|AE|:|ED| = 1:2 zamiast 1:3).",
+   "ocena": "ukrywa",
+   "rodzaj": [
+    "ukrywa"
+   ],
+   "rysunek": "wojewodzki_2026_mazowieckie_q7_fig1.png",
+   "wlasnosci": [
+    {
+     "co": "|DE|:|DA|",
+     "dokladny": "0,75",
+     "na_rysunku": "0,67",
+     "z_danych": "0,75"
+    },
+    {
+     "co": "|AE|:|ED|",
+     "dokladny": "0,33",
+     "na_rysunku": "0,50",
+     "z_danych": "1:3 (0,33)"
+    },
+    {
+     "co": "|EC|:|DC|",
+     "dokladny": "1,25",
+     "na_rysunku": "1,20",
+     "z_danych": "1,25"
+    }
+   ]
+  }
+ ],
+ "wojewodzki_2026_mazowieckie_q8": [
+  {
+   "notatka": "Promienie półkoli 6 i 3 przy R = 9 narysowane w proporcjach zgodnych z danymi (odchyłki ok. 3%).",
+   "ocena": "dokladny",
+   "rodzaj": [],
+   "rysunek": "wojewodzki_2026_mazowieckie_q8_fig1.png",
+   "wlasnosci": [
+    {
+     "co": "r większego półkola : R",
+     "na_rysunku": "0,677",
+     "z_danych": "2/3 (0,667)"
+    },
+    {
+     "co": "r mniejszego półkola : R",
+     "na_rysunku": "0,323",
+     "z_danych": "1/3 (0,333)"
+    }
+   ]
+  }
+ ]
+}

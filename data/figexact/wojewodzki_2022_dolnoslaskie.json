@@ -1,0 +1,75 @@
+{
+ "wojewodzki_2022_dolnoslaskie_q2": [
+  {
+   "notatka": "Trójkąt prostokątny w skali: AC=12, AD=9, AB=16 zachowane proporcjonalnie.",
+   "ocena": "dokladny",
+   "rodzaj": [],
+   "rysunek": "wojewodzki_2022_dolnoslaskie_q2_fig1.png",
+   "wlasnosci": [
+    {
+     "co": "∠CAB",
+     "na_rysunku": "90,0°",
+     "z_danych": "90°"
+    },
+    {
+     "co": "|AD|:|AC|",
+     "na_rysunku": "0,75",
+     "z_danych": "0,75 (9:12)"
+    },
+    {
+     "co": "|AB|:|AC|",
+     "na_rysunku": "1,334",
+     "z_danych": "1,333 (16:12)"
+    }
+   ]
+  }
+ ],
+ "wojewodzki_2022_dolnoslaskie_q6": [
+  {
+   "notatka": "Oba „kwadraty” są narysowane jako prostokąty (bok ok. 9% krótszy), a wierzchołki nie leżą dokładnie na prostych.",
+   "ocena": "ukrywa",
+   "rodzaj": [
+    "ukrywa"
+   ],
+   "rysunek": "wojewodzki_2022_dolnoslaskie_q6_fig1.png",
+   "wlasnosci": [
+    {
+     "co": "|AB|:|BC|",
+     "dokladny": "1,00",
+     "na_rysunku": "0,91",
+     "z_danych": "1"
+    },
+    {
+     "co": "∠ABC",
+     "dokladny": "90,0°",
+     "na_rysunku": "90,4°",
+     "z_danych": "90°"
+    },
+    {
+     "co": "|AB| (w odstępach prostych)",
+     "dokladny": "4,13",
+     "na_rysunku": "3,74",
+     "z_danych": "√17 ≈ 4,12"
+    },
+    {
+     "co": "|EF|:|FG|",
+     "dokladny": "1,00",
+     "na_rysunku": "0,92",
+     "z_danych": "1"
+    },
+    {
+     "co": "∠EFG",
+     "dokladny": "90,0°",
+     "na_rysunku": "91,1°",
+     "z_danych": "90°"
+    },
+    {
+     "co": "|FG| (w odstępach prostych)",
+     "dokladny": "4,48",
+     "na_rysunku": "4,41",
+     "z_danych": "√20 ≈ 4,47"
+    }
+   ]
+  }
+ ]
+}

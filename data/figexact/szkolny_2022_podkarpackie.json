@@ -1,0 +1,48 @@
+{
+ "szkolny_2022_podkarpackie_q20": [
+  {
+   "notatka": "Odchyłki do ok. 4° (50° narysowane jako 46°), w granicach tolerancji.",
+   "ocena": "dokladny",
+   "rodzaj": [],
+   "rysunek": "szkolny_2022_podkarpackie_q20_fig1.png",
+   "wlasnosci": [
+    {
+     "co": "kąt przy wierzchołku",
+     "na_rysunku": "46,2°",
+     "z_danych": "50°"
+    },
+    {
+     "co": "kąty przy podstawie",
+     "na_rysunku": "66,9°",
+     "z_danych": "65°"
+    },
+    {
+     "co": "kąt prosty (wysokość)",
+     "na_rysunku": "93,0°",
+     "z_danych": "90°"
+    },
+    {
+     "co": "α",
+     "na_rysunku": "26,0°",
+     "z_danych": "25°"
+    }
+   ]
+  },
+  {
+   "notatka": "Prostokąt 13,5×5,5 cm narysowany za wysoki: stosunek boków 1,94 zamiast 2,45. Wierzchołek trójkątów może być dowolny.",
+   "ocena": "ukrywa",
+   "rodzaj": [
+    "ukrywa"
+   ],
+   "rysunek": "szkolny_2022_podkarpackie_q20_fig2.png",
+   "wlasnosci": [
+    {
+     "co": "|dłuższy bok|:|krótszy bok|",
+     "dokladny": "2,45",
+     "na_rysunku": "1,94",
+     "z_danych": "2,45 (13,5:5,5)"
+    }
+   ]
+  }
+ ]
+}

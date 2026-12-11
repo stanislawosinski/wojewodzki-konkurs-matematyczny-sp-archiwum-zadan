@@ -1,0 +1,96 @@
+{
+ "wojewodzki_2024_podlaskie_q10": [
+  {
+   "notatka": "Treść nie podaje żadnych danych o sześciokącie ani o P; odległości odczytuje się z rysunku (PA≈PF≈PB, PC≈PD, PB≠PC).",
+   "ocena": "nieokreslony",
+   "rodzaj": [],
+   "rysunek": "wojewodzki_2024_podlaskie_q10_fig1.png",
+   "wlasnosci": []
+  }
+ ],
+ "wojewodzki_2024_podlaskie_q11": [
+  {
+   "notatka": "Odchyłki na granicy tolerancji (α ok. 84° zamiast 80°), ale nic fałszywego nie sugeruje.",
+   "ocena": "dokladny",
+   "rodzaj": [],
+   "rysunek": "wojewodzki_2024_podlaskie_q11_fig1.png",
+   "wlasnosci": [
+    {
+     "co": "|AC|:|BC|",
+     "na_rysunku": "1,00",
+     "z_danych": "1"
+    },
+    {
+     "co": "∠CAB = ∠ABC",
+     "na_rysunku": "48,1°",
+     "z_danych": "50°"
+    },
+    {
+     "co": "∠ACB (α)",
+     "na_rysunku": "83,9°",
+     "z_danych": "80°"
+    },
+    {
+     "co": "kąt między dwusiecznymi",
+     "na_rysunku": "ok. 127,9°",
+     "z_danych": "130°"
+    }
+   ]
+  }
+ ],
+ "wojewodzki_2024_podlaskie_q19": [
+  {
+   "notatka": "Dane wyznaczają tylko równoległobok (dowolny); rysunek to poprawny równoległobok, α≈β.",
+   "ocena": "nieokreslony",
+   "rodzaj": [],
+   "rysunek": "wojewodzki_2024_podlaskie_q19_fig1.png",
+   "wlasnosci": [
+    {
+     "co": "α=β (∠DCA=∠BAC)",
+     "na_rysunku": "32,2° i 32,6°",
+     "z_danych": "równe"
+    },
+    {
+     "co": "CD ∥ AB (czyli |BC|:|AD|)",
+     "na_rysunku": "1,00",
+     "z_danych": "1"
+    },
+    {
+     "co": "∠BCD = ∠DAB",
+     "na_rysunku": "67,7° i 67,9°",
+     "z_danych": "równe"
+    }
+   ]
+  }
+ ],
+ "wojewodzki_2024_podlaskie_q9": [
+  {
+   "notatka": "Kwadrat narysowany dokładnie, k to przekątna BD, m przechodzi przez środki AB i DC.",
+   "ocena": "dokladny",
+   "rodzaj": [],
+   "rysunek": "wojewodzki_2024_podlaskie_q9_fig1.png",
+   "wlasnosci": [
+    {
+     "co": "∠DAB",
+     "na_rysunku": "89,9°",
+     "z_danych": "90°"
+    },
+    {
+     "co": "|AD|:|AB|",
+     "na_rysunku": "1,00",
+     "z_danych": "1"
+    },
+    {
+     "co": "k przez B i D (∠(k,BC))",
+     "na_rysunku": "45,0°",
+     "z_danych": "45°"
+    },
+    {
+     "co": "m ⊥ AB przez środek AB",
+     "na_rysunku": "90,1°",
+     "z_danych": "90°"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,112 @@
+{
+ "szkolny_2026_dolnoslaskie_q10": [
+  {
+   "notatka": "Figura na papierze w kratkę — wierzchołki w węzłach siatki, kształt odczytuje się z kratek; nie ma czego prostować.",
+   "ocena": "nie-dotyczy",
+   "rodzaj": [],
+   "rysunek": "szkolny_2026_dolnoslaskie_q10_fig1.png",
+   "wlasnosci": []
+  }
+ ],
+ "szkolny_2026_dolnoslaskie_q13": [
+  {
+   "notatka": "Bok ABCD = 5·|AE|, L i K na bokach; |AG| i |AJ| lekko zaniżone (ok. 6%), kąty kwadratu FIKL 87°/93° — w granicach tolerancji.",
+   "ocena": "dokladny",
+   "rodzaj": [],
+   "rysunek": "szkolny_2026_dolnoslaskie_q13_fig1.png",
+   "wlasnosci": [
+    {
+     "co": "|AB|:|AE|",
+     "na_rysunku": "5,00",
+     "z_danych": "5"
+    },
+    {
+     "co": "|AG|:|AE|",
+     "na_rysunku": "2,83",
+     "z_danych": "3"
+    },
+    {
+     "co": "|AH|:|AJ|",
+     "na_rysunku": "3,19",
+     "z_danych": "3"
+    },
+    {
+     "co": "|AH|:|AE|",
+     "na_rysunku": "3,00",
+     "z_danych": "3"
+    },
+    {
+     "co": "∠LFI",
+     "na_rysunku": "86,7°",
+     "z_danych": "90°"
+    },
+    {
+     "co": "∠FIK",
+     "na_rysunku": "93,3°",
+     "z_danych": "90°"
+    }
+   ]
+  }
+ ],
+ "szkolny_2026_dolnoslaskie_q15": [
+  {
+   "notatka": "Osie liczbowe z kreskami — nie figura geometryczna.",
+   "ocena": "nie-dotyczy",
+   "rodzaj": [],
+   "rysunek": "szkolny_2026_dolnoslaskie_q15_fig1.png",
+   "wlasnosci": []
+  }
+ ],
+ "szkolny_2026_dolnoslaskie_q5": [
+  {
+   "notatka": "Schemat patyczków (długości zachowują proporcje 2:5:9) — nie figura do prostowania.",
+   "ocena": "nie-dotyczy",
+   "rodzaj": [],
+   "rysunek": "szkolny_2026_dolnoslaskie_q5_fig1.png",
+   "wlasnosci": []
+  }
+ ],
+ "szkolny_2026_dolnoslaskie_q6": [
+  {
+   "notatka": "Romb z kątem 40° narysowany wiernie: kąt 39,5°, boki równe z dokładnością do 2%.",
+   "ocena": "dokladny",
+   "rodzaj": [],
+   "rysunek": "szkolny_2026_dolnoslaskie_q6_fig1.png",
+   "wlasnosci": [
+    {
+     "co": "kąt ostry rombu",
+     "na_rysunku": "39,5°",
+     "z_danych": "40°"
+    },
+    {
+     "co": "kąt rozwarty rombu",
+     "na_rysunku": "140,2°",
+     "z_danych": "140°"
+    },
+    {
+     "co": "stosunek boków (najdłuższy:najkrótszy)",
+     "na_rysunku": "1,02",
+     "z_danych": "1"
+    }
+   ]
+  }
+ ],
+ "szkolny_2026_dolnoslaskie_q7": [
+  {
+   "notatka": "Kwadrat P ma bok 8 cm przy boku K 20 cm (2:5), a narysowano go jako 1/4 boku K — wycięcie jest za małe.",
+   "ocena": "ukrywa",
+   "rodzaj": [
+    "ukrywa"
+   ],
+   "rysunek": "szkolny_2026_dolnoslaskie_q7_fig1.png",
+   "wlasnosci": [
+    {
+     "co": "bok P : bok K",
+     "dokladny": "0,40",
+     "na_rysunku": "0,25",
+     "z_danych": "0,4 (8:20)"
+    }
+   ]
+  }
+ ]
+}

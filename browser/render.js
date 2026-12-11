@@ -725,6 +725,15 @@ function figSizeButtonsHtml(q) {
   );
 }
 
+// The exact redraw shares the figure's viewBox, so stretched over it the two line up; it
+// stays invisible until the reveal's 📐 button fades it in (see toggleExactFigure).
+function withExactOverlay(q, fig, img) {
+  if (!(q.figexact || []).includes(fig)) {
+    return img;
+  }
+  return `<span class="figwrap">${img}<img class="fig-exact" src="figures/exact/${esc(fig.replace(/\.png$/, ".svg"))}" loading="lazy" alt=""></span>`;
+}
+
 // the lazy <img> tags for a question's figures, honouring the current format pin
 function figuresHtml(q, figFmt, seq) {
   const hasSvg = new Set(q.figsvg || []);
@@ -748,7 +757,11 @@ function figuresHtml(q, figFmt, seq) {
       svg = `figures/svg/${esc(fig.replace(/\.png$/, ".svg"))}`;
     const swap = hasVec ? ` data-png="${png}" data-svg="${svg}"` : "";
     parts.push(
-      `<img class="fig" src="${hasVec && figFmt === "svg" ? svg : png}"${dim}${zoom}${swap} loading="lazy" alt="rysunek do zadania ${seq ?? q.number}">`
+      withExactOverlay(
+        q,
+        fig,
+        `<img class="fig" src="${hasVec && figFmt === "svg" ? svg : png}"${dim}${zoom}${swap} loading="lazy" alt="rysunek do zadania ${seq ?? q.number}">`
+      )
     );
   }
   if (!parts.length) {
@@ -798,6 +811,27 @@ function solutionBlocks(sol, rubric) {
   ].filter(Boolean);
 }
 
+// the key line(s) at the top of the reveal: the answer (or the annulled note) and, for a
+// figure with an exact redraw, the 📐 toggle plus what the original gets wrong. 📐 sits inside
+// the reveal on purpose: an exact figure often gives the answer away.
+function keyLines(q, correct) {
+  const fxBtn = q.figexact
+    ? '<button type="button" class="fxtoggle">📐 Pokaż dokładny rysunek</button>'
+    : "";
+  const lines = [];
+  if (correct) {
+    lines.push(`<div class="answer">Odpowiedź: <b>${answerHtml(correct)}</b>${fxBtn}</div>`);
+  } else if (q.annulled) {
+    // no key because there is nothing to answer — a different gap than a paper published
+    // without keys; the key sheet's wording
+    lines.push('<div class="answer nokey">Zadanie anulowane — bez poprawnej odpowiedzi</div>');
+  }
+  if (q.figexact) {
+    lines.push(`<div class="answer fx-note">${correct ? "" : fxBtn}${esc(q.fx_note)}</div>`);
+  }
+  return lines;
+}
+
 // the collapsed answer reveal: official key (answer + derivation), the "Brak klucza"
 // note, and — when the AI experiment is on — the verification badge and AI answers
 function revealHtml(q) {
@@ -814,13 +848,7 @@ function revealHtml(q) {
   const parts = [
     '<details class="reveal"><summary title="Pokaż odpowiedź"><span class="eye">👁</span></summary>'
   ];
-  if (correct) {
-    parts.push(`<div class="answer">Odpowiedź: <b>${answerHtml(correct)}</b></div>`);
-  } else if (q.annulled) {
-    // no key because there is nothing to answer — a different gap than a paper published
-    // without keys; the key sheet's wording
-    parts.push('<div class="answer nokey">Zadanie anulowane — bez poprawnej odpowiedzi</div>');
-  }
+  parts.push(...keyLines(q, correct));
   parts.push(...solutionBlocks(sol, rubric));
 
   // the AI-written derivation stands in wherever no published one exists — for those questions it is

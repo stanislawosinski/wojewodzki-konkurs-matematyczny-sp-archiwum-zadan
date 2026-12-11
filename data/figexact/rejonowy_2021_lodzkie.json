@@ -1,0 +1,85 @@
+{
+ "rejonowy_2021_lodzkie_q10": [
+  {
+   "notatka": "Kwadrat i dwa ćwiartkowe łuki o promieniu a narysowane dokładnie.",
+   "ocena": "dokladny",
+   "rodzaj": [],
+   "rysunek": "rejonowy_2021_lodzkie_q10_fig1.png",
+   "wlasnosci": [
+    {
+     "co": "kwadrat o boku a",
+     "na_rysunku": "1,00",
+     "z_danych": "1:1"
+    },
+    {
+     "co": "promień łuków : a",
+     "na_rysunku": "1,00",
+     "z_danych": "1"
+    }
+   ]
+  }
+ ],
+ "rejonowy_2021_lodzkie_q13": [
+  {
+   "notatka": "Dowolna gwiazda pięcioramienna ma sumę kątów 180°; dane nie wyznaczają kształtu.",
+   "ocena": "nieokreslony",
+   "rodzaj": [],
+   "rysunek": "rejonowy_2021_lodzkie_q13_fig1.png",
+   "wlasnosci": []
+  }
+ ],
+ "rejonowy_2021_lodzkie_q4": [
+  {
+   "notatka": "Na rysunku CE to ok. 2,5·AB, a powinno być ponad 5·AB; DE też za krótki. Dokładnie: CD=AB=19, DE=78. BC dowolne.",
+   "ocena": "ukrywa",
+   "rodzaj": [
+    "ukrywa"
+   ],
+   "rysunek": "rejonowy_2021_lodzkie_q4_fig1.png",
+   "wlasnosci": [
+    {
+     "co": "|CE|:|AB|",
+     "dokladny": "5,11",
+     "na_rysunku": "2,51",
+     "z_danych": "97:19 ≈ 5,11"
+    },
+    {
+     "co": "|CD|:|AB|",
+     "dokladny": "1,00",
+     "na_rysunku": "0,90",
+     "z_danych": "1 (z |AC|=|BD|)"
+    },
+    {
+     "co": "|DE|:|CE|",
+     "dokladny": "0,804",
+     "na_rysunku": "0,640",
+     "z_danych": "78:97 ≈ 0,804"
+    }
+   ]
+  }
+ ],
+ "rejonowy_2021_lodzkie_q8": [
+  {
+   "notatka": "Punkt F narysowany wyraźnie na lewo od środka CD (DF:FC ≈ 0,84). Proporcje prostokąta dowolne — zostawione.",
+   "ocena": "ukrywa",
+   "rodzaj": [
+    "ukrywa"
+   ],
+   "rysunek": "rejonowy_2021_lodzkie_q8_fig1.png",
+   "wlasnosci": [
+    {
+     "co": "|DF|:|FC|",
+     "dokladny": "1,00",
+     "na_rysunku": "0,84",
+     "z_danych": "1"
+    },
+    {
+     "co": "|BE|:|EC|",
+     "dokladny": "1,00",
+     "na_rysunku": "1,00",
+     "z_danych": "1"
+    }
+   ]
+  }
+ ]
+}

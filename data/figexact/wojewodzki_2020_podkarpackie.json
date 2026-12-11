@@ -1,0 +1,37 @@
+{
+ "wojewodzki_2020_podkarpackie_q15": [
+  {
+   "notatka": "Wszystkie części mają na rysunku równe pola; proporcje prostokątów zgodne z danymi w granicach 1%.",
+   "ocena": "dokladny",
+   "rodzaj": [],
+   "rysunek": "wojewodzki_2020_podkarpackie_q15_fig1.png",
+   "wlasnosci": [
+    {
+     "co": "|AB|:|AD|",
+     "na_rysunku": "1,00",
+     "z_danych": "1"
+    },
+    {
+     "co": "bok KLMN : bok ABCD",
+     "na_rysunku": "0,333",
+     "z_danych": "1:3 (3 z 9)"
+    },
+    {
+     "co": "zacieniowany prostokąt: dłuższy:krótszy bok",
+     "na_rysunku": "2,62",
+     "z_danych": "(3√5+3)/(3√5−3) ≈ 2,618"
+    },
+    {
+     "co": "krótszy bok zacieniowanego : bok ABCD",
+     "na_rysunku": "0,206",
+     "z_danych": "0,206"
+    },
+    {
+     "co": "zewnętrzny prostokąt: krótszy bok : bok ABCD",
+     "na_rysunku": "0,128",
+     "z_danych": "(9−3√5)/18 ≈ 0,127"
+    }
+   ]
+  }
+ ]
+}

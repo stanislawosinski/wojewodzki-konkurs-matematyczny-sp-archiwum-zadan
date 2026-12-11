@@ -660,8 +660,16 @@ const PIN_BUTTONS = [
   [".dupmark", b => showCluster(b, "dup")], // not pins, but dispatched the same way
   [".simmark", b => showCluster(b, "sim")],
   [".progmark", toggleProgressMark], // the ✓/✗ header chip — also not a pin
-  [".prognote", openNotePop] // the ✎ note chip next to it
+  [".prognote", openNotePop], // the ✎ note chip next to it
+  [".fxtoggle", toggleExactFigure] // 📐 in the reveal
 ];
+
+// 📐: fade the exact redraw in over the original (CSS transition on .fx-on). A demonstration,
+// not a view setting — deliberately not persisted (no URL hash, no localStorage).
+function toggleExactFigure(btn) {
+  const on = btn.closest(".q").classList.toggle("fx-on");
+  btn.textContent = on ? "📐 Pokaż oryginalny rysunek" : "📐 Pokaż dokładny rysunek";
+}
 
 // ×N duplicate / ~N variant chip: show the whole cluster as an explicit id list;
 // pushed into history, so Wstecz returns to the previous sheet

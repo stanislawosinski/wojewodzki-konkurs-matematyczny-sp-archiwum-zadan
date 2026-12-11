@@ -1,0 +1,62 @@
+{
+ "wojewodzki_2024_lubelskie_q11": [
+  {
+   "notatka": "AB i CD za długie względem CE (DE powinno być 3× dłuższe od CD). Kotwica CE; BC (dowolne) bez zmian.",
+   "ocena": "ukrywa",
+   "rodzaj": [
+    "ukrywa"
+   ],
+   "rysunek": "wojewodzki_2024_lubelskie_q11_fig1.png",
+   "wlasnosci": [
+    {
+     "co": "|AB|:|CE|",
+     "dokladny": "0,248",
+     "na_rysunku": "0,397",
+     "z_danych": "0,248"
+    },
+    {
+     "co": "|CD|:|AB|",
+     "dokladny": "1,00",
+     "na_rysunku": "0,90",
+     "z_danych": "1"
+    },
+    {
+     "co": "|DE|:|CD|",
+     "dokladny": "3,03",
+     "na_rysunku": "1,78",
+     "z_danych": "3,03"
+    }
+   ]
+  }
+ ],
+ "wojewodzki_2024_lubelskie_q13": [
+  {
+   "notatka": "Oba trójkąty prawie równoboczne (odchyłki do 3°), okrąg styczny do dużego i przechodzi przez wierzchołki małego.",
+   "ocena": "dokladny",
+   "rodzaj": [],
+   "rysunek": "wojewodzki_2024_lubelskie_q13_fig1.png",
+   "wlasnosci": [
+    {
+     "co": "kąty dużego trójkąta",
+     "na_rysunku": "57,3° / 61,4° / 61,3°",
+     "z_danych": "60°"
+    },
+    {
+     "co": "kąty małego trójkąta",
+     "na_rysunku": "63,0° / 58,5° / 58,5°",
+     "z_danych": "60°"
+    },
+    {
+     "co": "bok małego : bok dużego",
+     "na_rysunku": "0,53",
+     "z_danych": "1:2"
+    },
+    {
+     "co": "okrąg wpisany w duży i opisany na małym",
+     "na_rysunku": "tak (odległości 122,7 = r)",
+     "z_danych": "tak"
+    }
+   ]
+  }
+ ]
+}

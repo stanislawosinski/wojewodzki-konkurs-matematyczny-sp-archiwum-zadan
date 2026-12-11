@@ -1,0 +1,56 @@
+{
+ "wojewodzki_2021_lodzkie_q10": [
+  {
+   "notatka": "Oba trójkąty prawie równoboczne (odchyłki do ok. 3,6°), okrąg wpisany w duży i opisany na małym — w granicach tolerancji.",
+   "ocena": "dokladny",
+   "rodzaj": [],
+   "rysunek": "wojewodzki_2021_lodzkie_q10_fig1.png",
+   "wlasnosci": [
+    {
+     "co": "kąty dużego trójkąta",
+     "na_rysunku": "57,6° / 61,2° / 61,2°",
+     "z_danych": "60°"
+    },
+    {
+     "co": "kąty małego trójkąta",
+     "na_rysunku": "63,6° / 58,3° / 58,1°",
+     "z_danych": "60°"
+    },
+    {
+     "co": "okrąg wpisany w duży trójkąt: odległości środka od boków : r",
+     "na_rysunku": "0,98–1,02",
+     "z_danych": "1"
+    },
+    {
+     "co": "bok dużego : bok małego",
+     "na_rysunku": "2,01",
+     "z_danych": "2"
+    }
+   ]
+  }
+ ],
+ "wojewodzki_2021_lodzkie_q9": [
+  {
+   "notatka": "Na rysunku kąt między promieniami ma ok. 146°, a z równości pól wynika 160°; małe koło ma promień ok. 0,54 R zamiast 2/3 R.",
+   "ocena": "ukrywa",
+   "rodzaj": [
+    "ukrywa"
+   ],
+   "rysunek": "wojewodzki_2021_lodzkie_q9_fig1.png",
+   "wlasnosci": [
+    {
+     "co": "r : R",
+     "dokladny": "0,667",
+     "na_rysunku": "0,54",
+     "z_danych": "0,667 (2:3)"
+    },
+    {
+     "co": "kąt między promieniami (strona z α)",
+     "dokladny": "160,0°",
+     "na_rysunku": "146,4°",
+     "z_danych": "160°"
+    }
+   ]
+  }
+ ]
+}

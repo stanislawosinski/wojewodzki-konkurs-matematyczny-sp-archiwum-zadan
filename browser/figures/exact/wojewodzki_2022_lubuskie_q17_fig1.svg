@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="570" height="500" viewBox="0 0 570 500">
+  <!-- exact: horizontal line CAD kept; transversal at 47° through A; k, l tilted 1° so ∠ACB = 91°, ∠DAE = 89° -->
+
+  <!-- lines k and l (parallel, 91° to CA) -->
+  <line x1="195.21" y1="14" x2="203.70" y2="500" stroke="#e03131" stroke-width="2"/>
+  <line x1="361.71" y1="14" x2="370.20" y2="500" stroke="#e03131" stroke-width="2"/>
+
+  <!-- horizontal line through C, A, D (anchor) -->
+  <line x1="70" y1="345.5" x2="534" y2="345.5" stroke="#e03131" stroke-width="2"/>
+
+  <!-- transversal through B and A -->
+  <line x1="70.49" y1="27" x2="487.33" y2="474" stroke="#e03131" stroke-width="2"/>
+
+  <!-- shaded angle DAE (89°) -->
+  <path d="M 367.5 345.5 L 437.5 345.5 A 70 70 0 0 1 368.72 415.49 Z" fill="#979797" fill-opacity="0.35" stroke="#e03131" stroke-width="1.5"/>
+
+  <line x1="367.5" y1="345.5" x2="426.70" y2="408.98" stroke="#e03131" stroke-width="2"/>
+
+  <!-- angle arc 42 degrees at B -->
+  <path d="M 196.18 69.56 A 94 94 0 0 0 133.72 94.80" fill="none" stroke="#e03131" stroke-width="1.5"/>
+
+  <!-- angle arc 47 degrees at A -->
+  <path d="M 281.5 345.5 A 86 86 0 0 1 308.85 282.60" fill="none" stroke="#e03131" stroke-width="1.5"/>
+
+  <!-- dots for D and E -->
+  <circle cx="493.5" cy="345.5" r="4.5" fill="#e03131"/>
+  <circle cx="369.63" cy="467.48" r="4.5" fill="#e03131"/>
+
+  <!-- k || l small symbol -->
+  <line x1="503.5" y1="87" x2="503.5" y2="116" stroke="#e03131" stroke-width="2"/>
+  <line x1="509.5" y1="87" x2="509.5" y2="116" stroke="#e03131" stroke-width="2"/>
+
+  <g font-family="Times New Roman,serif" font-size="26" fill="#e03131">
+    <text x="206.21" y="43">k</text>
+    <text x="372.21" y="43">l</text>
+    <text x="479" y="108">k</text>
+    <text x="517" y="108">l</text>
+    <text x="150.82" y="103.34">42°</text>
+    <text x="290" y="337">47°</text>
+    <text x="204.82" y="161.34">B</text>
+    <text x="171" y="377">C</text>
+    <text x="375" y="332">A</text>
+    <text x="484" y="332">D</text>
+    <text x="337.63" y="476">E</text>
+  </g>
+</svg>

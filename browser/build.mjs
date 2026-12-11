@@ -129,6 +129,34 @@ try {
   /* no difficulty sidecars yet */
 }
 
+// data/figexact/<data file>.json: the exact-figure pass (data/figexact/README.md), per question a
+// list of per-figure judgements {rysunek, ocena, rodzaj, notatka}. Only figures that also have a
+// drawn exact overlay in figures/exact/ reach the shard: `figexact` lists them and `fx_note` joins
+// their notes — the app reveals them for demonstration only, never by default.
+let exactSvgs = new Set();
+try {
+  exactSvgs = new Set(readdirSync(fileURLToPath(new URL("figures/exact/", import.meta.url))));
+} catch {
+  /* no exact overlays yet */
+}
+const figExact = {};
+try {
+  const fxDir = fileURLToPath(new URL("../data/figexact/", import.meta.url));
+  for (const f of readdirSync(fxDir).filter(f => f.endsWith(".json"))) {
+    for (const [id, figs] of Object.entries(JSON.parse(readFileSync(fxDir + f, "utf8")))) {
+      const drawn = figs.filter(x => exactSvgs.has(x.rysunek.replace(/\.png$/, ".svg")));
+      if (drawn.length) {
+        figExact[id] = {
+          figs: drawn.map(x => x.rysunek),
+          note: drawn.map(x => x.notatka).join(" ")
+        };
+      }
+    }
+  }
+} catch {
+  /* no figexact sidecars yet */
+}
+
 if (badTime.length) {
   console.error(`bad "min" bucket(s) — expected 1/2/5/10/20:\n  ${badTime.join("\n  ")}`);
   process.exit(1);
@@ -247,6 +275,7 @@ for (const f of readdirSync(dataDir)
         ? { figdim: Object.fromEntries(q.figures.filter(f => hidpi[f]).map(f => [f, hidpi[f]])) }
         : {}),
       ...(figsvg.length ? { figsvg } : {}),
+      ...(figExact[q.id] ? { figexact: figExact[q.id].figs, fx_note: figExact[q.id].note } : {}),
       source_file: t.source_file,
       school_year: t.school_year,
       wojewodztwo: t.wojewodztwo,

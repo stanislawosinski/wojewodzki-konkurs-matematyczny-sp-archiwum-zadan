@@ -1,0 +1,64 @@
+{
+ "rejonowy_2017_podlaskie_q14": [
+  {
+   "notatka": "Kąt oznaczony 150° ma na rysunku ok. 161° (β ≈ 19° zamiast 30°), a 80° ok. 84°. Kotwica: prosta przez α i γ.",
+   "ocena": "ukrywa",
+   "rodzaj": [
+    "ukrywa"
+   ],
+   "rysunek": "rejonowy_2017_podlaskie_q14_fig1.png",
+   "wlasnosci": [
+    {
+     "co": "kąt oznaczony 80°",
+     "dokladny": "80,0°",
+     "na_rysunku": "84,4°",
+     "z_danych": "80°"
+    },
+    {
+     "co": "kąt oznaczony 150°",
+     "dokladny": "150,0°",
+     "na_rysunku": "161,1°",
+     "z_danych": "150°"
+    },
+    {
+     "co": "β",
+     "dokladny": "30,0°",
+     "na_rysunku": "18,9°",
+     "z_danych": "30°"
+    },
+    {
+     "co": "γ",
+     "dokladny": "70,0°",
+     "na_rysunku": "76,7°",
+     "z_danych": "70°"
+    },
+    {
+     "co": "x",
+     "dokladny": "110,0°",
+     "na_rysunku": "103,3°",
+     "z_danych": "110°"
+    }
+   ]
+  }
+ ],
+ "rejonowy_2017_podlaskie_q21": [
+  {
+   "notatka": "Kwadrat lekko wydłużony w pionie (ok. 6%), |EF| ≈ 1/3 |AB| — w granicach tolerancji, nic fałszywego.",
+   "ocena": "dokladny",
+   "rodzaj": [],
+   "rysunek": "rejonowy_2017_podlaskie_q21_fig1.png",
+   "wlasnosci": [
+    {
+     "co": "|AD|:|AB| (kwadrat)",
+     "na_rysunku": "1,06",
+     "z_danych": "1"
+    },
+    {
+     "co": "|EF|:|AB|",
+     "na_rysunku": "0,326",
+     "z_danych": "1/3 ≈ 0,333"
+    }
+   ]
+  }
+ ]
+}

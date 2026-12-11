@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="290" height="350" viewBox="0 0 290 350">
+
+<!-- circle (anchor: unchanged) -->
+<circle cx="155" cy="154" r="126" fill="none" stroke="#e03131" stroke-width="3"/>
+
+<!-- rectangle 8 x sqrt(80) inscribed in the circle of diameter 12 (scale 21 px/unit) -->
+<rect x="71" y="60.09" width="168" height="187.83" fill="none" stroke="#e03131" stroke-width="3"/>
+<line x1="155" y1="60.09" x2="155" y2="247.91" stroke="#e03131" stroke-width="3"/>
+<line x1="71" y1="154" x2="239" y2="154" stroke="#e03131" stroke-width="3"/>
+
+<!-- diagonal in top-left cell -->
+<line x1="71" y1="154" x2="155" y2="60.09" stroke="#e03131" stroke-width="3"/>
+
+<!-- label x -->
+<text x="100.6" y="98.9" font-family="Times New Roman,serif" font-size="36" font-style="italic" font-weight="bold" fill="#e03131">x</text>
+
+<!-- dimension line -->
+<line x1="71" y1="247.91" x2="71" y2="320" stroke="#e03131" stroke-width="1.5"/>
+<line x1="239" y1="247.91" x2="239" y2="320" stroke="#e03131" stroke-width="1.5"/>
+<line x1="29" y1="154" x2="29" y2="320" stroke="#e03131" stroke-width="1.5"/>
+<line x1="281" y1="154" x2="281" y2="320" stroke="#e03131" stroke-width="1.5"/>
+<line x1="25" y1="318" x2="284" y2="318" stroke="#e03131" stroke-width="1.5"/>
+
+<!-- arrowheads -->
+<path d="M25,318 L33,314 L33,322 Z" fill="#e03131"/>
+<path d="M71,318 L63,314 L63,322 Z" fill="#e03131"/>
+<path d="M71,318 L79,314 L79,322 Z" fill="#e03131"/>
+<path d="M239,318 L231,314 L231,322 Z" fill="#e03131"/>
+<path d="M239,318 L247,314 L247,322 Z" fill="#e03131"/>
+<path d="M284,318 L276,314 L276,322 Z" fill="#e03131"/>
+
+<!-- labels -->
+<text x="45" y="312" font-family="Times New Roman,serif" font-size="20" fill="#e03131">2</text>
+<text x="150" y="312" font-family="Times New Roman,serif" font-size="20" fill="#e03131">8</text>
+<text x="255" y="312" font-family="Times New Roman,serif" font-size="20" fill="#e03131">2</text>
+</svg>

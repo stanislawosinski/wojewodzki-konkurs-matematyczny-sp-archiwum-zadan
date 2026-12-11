@@ -80,6 +80,17 @@ heavy lifting, in this order:
     [`data/difficulty/README.md`](data/difficulty/README.md)); they drive the *Trudność* filter
     (bank quintiles), the difficulty bars on each question, the easiest/hardest-first ordering and
     the *Statystyki* view (papers by voivodeship and year, a tile map, topics, own progress).
+14. **Exact-figure pass** — some figures are drawn off on purpose (so an equilateral triangle
+    doesn't look equilateral) and some just mislead (an angle of 28° drawn like the 52° in choice
+    A). Every plane-geometry figure with a vector redraw (578 questions) was measured against what
+    its data determine — angles and length ratios read off the SVG with
+    `dev/scripts/figmeasure.py`, not by eye — and rated *dokładny* / *ukrywa* / *fałsz* /
+    *nieokreślony* / *nie dotyczy*. Where it was clearly off, Opus drew an exact version on the
+    same canvas with one segment pinned in place, so laid over the original it shows exactly
+    what moves: 147 questions. Judgements live in `data/figexact/` (see
+    [`data/figexact/README.md`](data/figexact/README.md)), overlays in `browser/figures/exact/`.
+    The original is always what's shown and printed; the 📐 button inside the answer reveal fades
+    the exact version in, for demonstrating that figures can't be trusted.
 
 Humans set the conventions, reviewed the redrawn figures, spot-checked questions, and made the
 structural decisions. The full reproducible procedure is preserved in
@@ -193,6 +204,7 @@ konkurs-mat/
     solutions/ *.json     # AI-written derivations, one sidecar per test; merged by build.mjs
     time/      *.json     # solving-time estimates (est_min), one sidecar per test; merged by build.mjs
     difficulty/ *.json    # judged difficulty (trud, trud_pct…), judged questions only; merged by build.mjs
+    figexact/  *.json     # exact-figure judgements (plane geometry); merged by build.mjs
     dups/                 # near-duplicate verdicts (near-dups.tsv); merged by build.mjs
   dev/
     docs/                 # playbooks: EXTRACTION_PLAYBOOK.md, VERIFICATION.md, FIGURE_REDRAW.md + SOURCES.md
@@ -203,6 +215,7 @@ konkurs-mat/
     szkolny/  rejonowy/  wojewodzki/   # source PDFs: <year>_<wojewodztwo>[_sp|_gim][_answers].pdf
   browser/
     figures/  *.png       # cropped question figures
+    figures/exact/ *.svg  # exact overlays for misdrawn figures (📐 in the reveal)
     index.html app.css    # the browser app (static, committed)
     facets.js defs.js render.js state.js app.js   # classic scripts, loaded in that order
     build.mjs             # JSON -> data shard preprocessor (Node, no dependencies)

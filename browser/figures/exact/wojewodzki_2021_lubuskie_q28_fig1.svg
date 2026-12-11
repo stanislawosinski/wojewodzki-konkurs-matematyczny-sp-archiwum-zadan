@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="415" height="340" viewBox="0 0 415 340">
+<!-- shaded trapezoids I and II -->
+<path d="M 22 27 L 332 27 L 172 76 L 64 76 Z" fill="#dddddd" fill-opacity="0.35" stroke="none"/>
+<path d="M 22 337 L 332 337 L 172 184 L 64 184 Z" fill="#dddddd" fill-opacity="0.35" stroke="none"/>
+<!-- outer square (anchor: left side x=22, y 27..337) -->
+<path d="M 22 27 L 332 27 L 332 337 L 22 337 Z" fill="none" stroke="#e03131" stroke-width="2"/>
+<!-- inner square -->
+<path d="M 64 76 L 172 76 L 172 184 L 64 184 Z" fill="none" stroke="#e03131" stroke-width="2"/>
+<!-- connectors -->
+<line x1="22" y1="27" x2="64" y2="76" stroke="#e03131" stroke-width="2"/>
+<line x1="332" y1="27" x2="172" y2="76" stroke="#e03131" stroke-width="2"/>
+<line x1="332" y1="337" x2="172" y2="184" stroke="#e03131" stroke-width="2"/>
+<line x1="22" y1="337" x2="64" y2="184" stroke="#e03131" stroke-width="2" stroke-dasharray="3,3"/>
+<!-- labels -->
+<text x="123" y="60" font-family="Times New Roman,serif" font-size="23" font-style="italic" fill="#e03131">I</text>
+<text x="28" y="141" font-family="Times New Roman,serif" font-size="23" font-style="italic" fill="#e03131">III</text>
+<text x="117" y="262" font-family="Times New Roman,serif" font-size="23" font-style="italic" fill="#e03131">II</text>
+<text x="236" y="141" font-family="Times New Roman,serif" font-size="23" font-style="italic" fill="#e03131">IV</text>
+</svg>

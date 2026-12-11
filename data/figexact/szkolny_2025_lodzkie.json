@@ -1,0 +1,53 @@
+{
+ "szkolny_2025_lodzkie_q1": [
+  {
+   "notatka": "Osie liczbowe z podziałką — nie figura geometryczna.",
+   "ocena": "nie-dotyczy",
+   "rodzaj": [],
+   "rysunek": "szkolny_2025_lodzkie_q1_fig1.png",
+   "wlasnosci": []
+  }
+ ],
+ "szkolny_2025_lodzkie_q6": [
+  {
+   "notatka": "Z T_1:T_3=2:6 wynika AE=¼AB, a na rysunku AE:EB≈0,40 zamiast 1:3 — punkt E jest za daleko od A.",
+   "ocena": "ukrywa",
+   "rodzaj": [
+    "ukrywa"
+   ],
+   "rysunek": "szkolny_2025_lodzkie_q6_fig1.png",
+   "wlasnosci": [
+    {
+     "co": "|AE|:|EB|",
+     "dokladny": "0,333",
+     "na_rysunku": "0,404",
+     "z_danych": "1:3 (0,333)"
+    },
+    {
+     "co": "|CD|:|AB|",
+     "dokladny": "0,625",
+     "na_rysunku": "0,601",
+     "z_danych": "5:8 (0,625)"
+    }
+   ]
+  },
+  {
+   "notatka": "AF:FB≈5:3 i CD:AB≈5:8 zgodnie z danymi; wysokość i przesunięcie podstaw dowolne.",
+   "ocena": "dokladny",
+   "rodzaj": [],
+   "rysunek": "szkolny_2025_lodzkie_q6_fig2.png",
+   "wlasnosci": [
+    {
+     "co": "|AF|:|FB|",
+     "na_rysunku": "1,652",
+     "z_danych": "5:3 (1,667)"
+    },
+    {
+     "co": "|CD|:|AB|",
+     "na_rysunku": "0,602",
+     "z_danych": "5:8 (0,625)"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,96 @@
+{
+ "rejonowy_2025_lodzkie_q1": [
+  {
+   "notatka": "Kąt prosty przy B i stosunek boków 8:7 zgodne z rysunkiem; M, J, K to środki boków.",
+   "ocena": "dokladny",
+   "rodzaj": [],
+   "rysunek": "rejonowy_2025_lodzkie_q1_fig1.png",
+   "wlasnosci": [
+    {
+     "co": "∠ABC",
+     "na_rysunku": "90,0°",
+     "z_danych": "90°"
+    },
+    {
+     "co": "|BC|:|AB|",
+     "na_rysunku": "1,15",
+     "z_danych": "1,14 (8:7)"
+    }
+   ]
+  }
+ ],
+ "rejonowy_2025_lodzkie_q2": [
+  {
+   "notatka": "Cyfry wyświetlacza siedmiosegmentowego — nie figura do wyprostowania.",
+   "ocena": "nie-dotyczy",
+   "rodzaj": [],
+   "rysunek": "rejonowy_2025_lodzkie_q2_fig1.png",
+   "wlasnosci": []
+  }
+ ],
+ "rejonowy_2025_lodzkie_q3": [
+  {
+   "notatka": "Boki kwadratów w stosunku 1 : √φ1 : φ1 — rysunek dokładny.",
+   "ocena": "dokladny",
+   "rodzaj": [],
+   "rysunek": "rejonowy_2025_lodzkie_q3_fig1.png",
+   "wlasnosci": [
+    {
+     "co": "kąt prosty trójkąta",
+     "na_rysunku": "90,0°",
+     "z_danych": "90°"
+    },
+    {
+     "co": "bok kwadratu φ1 : bok kwadratu 1",
+     "na_rysunku": "1,271",
+     "z_danych": "√φ1 ≈ 1,272"
+    },
+    {
+     "co": "bok kwadratu φ1² : bok kwadratu 1",
+     "na_rysunku": "1,617",
+     "z_danych": "φ1 ≈ 1,618"
+    }
+   ]
+  },
+  {
+   "notatka": "Ten sam obraz co dla φ1, ale φ2<0 — takiego kwadratu nie ma, a kwadrat φ2²≈0,38 wyszedł większy od 1.",
+   "ocena": "falsz",
+   "rodzaj": [
+    "falsz"
+   ],
+   "rysunek": "rejonowy_2025_lodzkie_q3_fig2.png",
+   "wlasnosci": [
+    {
+     "co": "pole kwadratu φ2",
+     "na_rysunku": "bok 1,27 × bok kwadratu 1",
+     "z_danych": "φ2 ≈ −0,618 (kwadrat nie istnieje)"
+    },
+    {
+     "co": "bok kwadratu φ2² : bok kwadratu 1",
+     "na_rysunku": "1,618",
+     "z_danych": "|φ2| ≈ 0,618"
+    }
+   ]
+  },
+  {
+   "notatka": "Kwadrat φ3²≈0,38 jest najmniejszy, a narysowano go na przeciwprostokątnej; taki układ nie istnieje (φ3+φ3²=1).",
+   "ocena": "falsz",
+   "rodzaj": [
+    "falsz"
+   ],
+   "rysunek": "rejonowy_2025_lodzkie_q3_fig3.png",
+   "wlasnosci": [
+    {
+     "co": "bok kwadratu φ3 : bok kwadratu 1",
+     "na_rysunku": "1,276",
+     "z_danych": "√φ3 ≈ 0,786"
+    },
+    {
+     "co": "bok kwadratu φ3² : bok kwadratu 1",
+     "na_rysunku": "1,618",
+     "z_danych": "φ3 ≈ 0,618"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,66 @@
+{
+ "rejonowy_2021_dolnoslaskie_q14": [
+  {
+   "notatka": "Łamana na siatce kratek 3×3; wierzchołki w węzłach kratki, narysowane dokładnie (długości √18, √10, √8, √5, √13).",
+   "ocena": "nie-dotyczy",
+   "rodzaj": [],
+   "rysunek": "rejonowy_2021_dolnoslaskie_q14_fig1.png",
+   "wlasnosci": []
+  }
+ ],
+ "rejonowy_2021_dolnoslaskie_q15": [
+  {
+   "notatka": "Siatka sześcianu z kwadratowych ścian, X i Y leżą na odcinku A₁E₂ w dobrych miejscach (BX = ¼ krawędzi).",
+   "ocena": "dokladny",
+   "rodzaj": [],
+   "rysunek": "rejonowy_2021_dolnoslaskie_q15_fig1.png",
+   "wlasnosci": [
+    {
+     "co": "ściany siatki — kwadraty",
+     "na_rysunku": "1,00",
+     "z_danych": "1"
+    },
+    {
+     "co": "|BX|:|BF|",
+     "na_rysunku": "0,25",
+     "z_danych": "1/4"
+    },
+    {
+     "co": "|DY|:|DH|",
+     "na_rysunku": "0,75",
+     "z_danych": "3/4"
+    }
+   ]
+  }
+ ],
+ "rejonowy_2021_dolnoslaskie_q9": [
+  {
+   "notatka": "Stosunek przekątnych rombu 5:2 wynikający z pól kwadratów jest zachowany, oba kwadraty narysowane poprawnie.",
+   "ocena": "dokladny",
+   "rodzaj": [],
+   "rysunek": "rejonowy_2021_dolnoslaskie_q9_fig1.png",
+   "wlasnosci": [
+    {
+     "co": "|AC|:|BD|",
+     "na_rysunku": "2,51",
+     "z_danych": "2,5 (√50:√8)"
+    },
+    {
+     "co": "AECF kwadrat (|EF|:|AC|)",
+     "na_rysunku": "1,00",
+     "z_danych": "1"
+    },
+    {
+     "co": "BHDG kwadrat (|GH|:|BD|)",
+     "na_rysunku": "1,00",
+     "z_danych": "1"
+    },
+    {
+     "co": "AC ⊥ BD",
+     "na_rysunku": "90,0°",
+     "z_danych": "90°"
+    }
+   ]
+  }
+ ]
+}

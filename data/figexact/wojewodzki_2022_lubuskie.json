@@ -1,0 +1,91 @@
+{
+ "wojewodzki_2022_lubuskie_q17": [
+  {
+   "notatka": "Proste k, l narysowano prostopadle do CD, więc kąt DAE wygląda na prosty, a z danych ma 89° (ostry). Różnica 1° — na oko niewidoczna.",
+   "ocena": "falsz",
+   "rodzaj": [
+    "falsz"
+   ],
+   "rysunek": "wojewodzki_2022_lubuskie_q17_fig1.png",
+   "wlasnosci": [
+    {
+     "co": "∠DAE",
+     "dokladny": "89,0°",
+     "na_rysunku": "90,0°",
+     "z_danych": "89°"
+    },
+    {
+     "co": "∠ACB",
+     "dokladny": "91,0°",
+     "na_rysunku": "90,0°",
+     "z_danych": "91°"
+    },
+    {
+     "co": "∠BAC",
+     "dokladny": "47,0°",
+     "na_rysunku": "48,0°",
+     "z_danych": "47°"
+    },
+    {
+     "co": "kąt przy B (42°)",
+     "dokladny": "42,0°",
+     "na_rysunku": "41,9°",
+     "z_danych": "42°"
+    }
+   ]
+  }
+ ],
+ "wojewodzki_2022_lubuskie_q20": [
+  {
+   "notatka": "Rysunki brył (graniastosłupów) w rzucie ukośnym.",
+   "ocena": "nie-dotyczy",
+   "rodzaj": [],
+   "rysunek": "wojewodzki_2022_lubuskie_q20_fig1.png",
+   "wlasnosci": []
+  }
+ ],
+ "wojewodzki_2022_lubuskie_q21": [
+  {
+   "notatka": "Dolny pas (3x²+1) jest narysowany 2× wyższy od górnego, a dla żadnego x nie jest nawet 1,5× wyższy. Wersja dokładna dla x=1,5.",
+   "ocena": "falsz",
+   "rodzaj": [
+    "falsz"
+   ],
+   "rysunek": "wojewodzki_2022_lubuskie_q21_fig1.png",
+   "wlasnosci": [
+    {
+     "co": "wys. zacieniowanego : wys. całości",
+     "dokladny": "0,51 (x=1,5)",
+     "na_rysunku": "0,33",
+     "z_danych": "(2x²+x+2):(5x²+x+3) > 0,4 dla każdego x>0"
+    },
+    {
+     "co": "(3x²+1) : wys. zacieniowanego",
+     "dokladny": "0,97 (x=1,5)",
+     "na_rysunku": "2,02",
+     "z_danych": "< 1,5 dla każdego x>0"
+    }
+   ]
+  }
+ ],
+ "wojewodzki_2022_lubuskie_q22": [
+  {
+   "notatka": "Kwadrat narysowany poprawnie: boki równe, kąty proste.",
+   "ocena": "dokladny",
+   "rodzaj": [],
+   "rysunek": "wojewodzki_2022_lubuskie_q22_fig1.png",
+   "wlasnosci": [
+    {
+     "co": "|AB|:|AD|",
+     "na_rysunku": "0,99",
+     "z_danych": "1"
+    },
+    {
+     "co": "∠DAB",
+     "na_rysunku": "90,0°",
+     "z_danych": "90°"
+    }
+   ]
+  }
+ ]
+}

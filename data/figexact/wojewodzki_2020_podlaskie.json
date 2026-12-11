@@ -1,0 +1,149 @@
+{
+ "wojewodzki_2020_podlaskie_q1": [
+  {
+   "notatka": "Trójkąt równoboczny i kąty proste narysowane wiernie; b = a/2 w granicach 3%.",
+   "ocena": "dokladny",
+   "rodzaj": [],
+   "rysunek": "wojewodzki_2020_podlaskie_q1_fig1.png",
+   "wlasnosci": [
+    {
+     "co": "trójkąt o bokach a, a, a (stosunek boków max:min)",
+     "na_rysunku": "1,02",
+     "z_danych": "1"
+    },
+    {
+     "co": "kąt przy lewym dolnym wierzchołku w trójkącie",
+     "na_rysunku": "59,5°",
+     "z_danych": "60°"
+    },
+    {
+     "co": "kąty proste trapezu",
+     "na_rysunku": "90,4° / 89,6°",
+     "z_danych": "90°"
+    },
+    {
+     "co": "wysokość : a",
+     "na_rysunku": "0,861",
+     "z_danych": "0,866"
+    },
+    {
+     "co": "b : a",
+     "na_rysunku": "0,515",
+     "z_danych": "0,5"
+    }
+   ]
+  }
+ ],
+ "wojewodzki_2020_podlaskie_q11": [
+  {
+   "notatka": "Stosunek promieni 0,35 zamiast 0,375 (ok. 6%) — w granicach tolerancji; położenie kół dowolne.",
+   "ocena": "dokladny",
+   "rodzaj": [],
+   "rysunek": "wojewodzki_2020_podlaskie_q11_fig1.png",
+   "wlasnosci": [
+    {
+     "co": "r:R",
+     "na_rysunku": "0,351",
+     "z_danych": "6:16 = 0,375"
+    },
+    {
+     "co": "małe koła przystające",
+     "na_rysunku": "tak",
+     "z_danych": "tak"
+    }
+   ]
+  }
+ ],
+ "wojewodzki_2020_podlaskie_q21": [
+  {
+   "notatka": "Dowolny trójkąt prostokątny; kąt prosty i ćwierćkola narysowane poprawnie.",
+   "ocena": "nieokreslony",
+   "rodzaj": [],
+   "rysunek": "wojewodzki_2020_podlaskie_q21_fig1.png",
+   "wlasnosci": [
+    {
+     "co": "kąt między a i b",
+     "na_rysunku": "90,0°",
+     "z_danych": "90°"
+    },
+    {
+     "co": "kąt środkowy ćwierćkoła na c",
+     "na_rysunku": "88,7°",
+     "z_danych": "90°"
+    }
+   ]
+  }
+ ],
+ "wojewodzki_2020_podlaskie_q23": [
+  {
+   "notatka": "Podstawa CD narysowana o ok. 12% za krótko, a E za blisko A — figury po obu stronach CE nie mają na rysunku równych pól.",
+   "ocena": "ukrywa",
+   "rodzaj": [
+    "ukrywa"
+   ],
+   "rysunek": "wojewodzki_2020_podlaskie_q23_fig1.png",
+   "wlasnosci": [
+    {
+     "co": "|CD|:|AB|",
+     "dokladny": "0,389",
+     "na_rysunku": "0,342",
+     "z_danych": "14:36 = 0,389"
+    },
+    {
+     "co": "|AE|:|AB|",
+     "dokladny": "0,306",
+     "na_rysunku": "0,283",
+     "z_danych": "11:36 = 0,306"
+    },
+    {
+     "co": "|EB|:(|AB|+|CD|)/2",
+     "dokladny": "1,00",
+     "na_rysunku": "1,07",
+     "z_danych": "1"
+    }
+   ]
+  }
+ ],
+ "wojewodzki_2020_podlaskie_q9": [
+  {
+   "notatka": "Kąty podpisane 38° i 81° mają na rysunku ok. 34° i 77°, a α ok. 42° zamiast 36° — odczyt z rysunku daje złą odpowiedź.",
+   "ocena": "ukrywa",
+   "rodzaj": [
+    "ukrywa"
+   ],
+   "rysunek": "wojewodzki_2020_podlaskie_q9_fig1.png",
+   "wlasnosci": [
+    {
+     "co": "kąt przy górnym wierzchołku",
+     "dokladny": "38,0°",
+     "na_rysunku": "33,6°",
+     "z_danych": "38°"
+    },
+    {
+     "co": "kąt przy prawym dolnym wierzchołku",
+     "dokladny": "81,0°",
+     "na_rysunku": "76,5°",
+     "z_danych": "81°"
+    },
+    {
+     "co": "kąt przy dolnym końcu boku z α",
+     "dokladny": "61,0°",
+     "na_rysunku": "69,9°",
+     "z_danych": "61°"
+    },
+    {
+     "co": "kąt przy lewym wierzchołku",
+     "dokladny": "25,0°",
+     "na_rysunku": "27,7°",
+     "z_danych": "25°"
+    },
+    {
+     "co": "α",
+     "dokladny": "36,0°",
+     "na_rysunku": "42,2°",
+     "z_danych": "36°"
+    }
+   ]
+  }
+ ]
+}
