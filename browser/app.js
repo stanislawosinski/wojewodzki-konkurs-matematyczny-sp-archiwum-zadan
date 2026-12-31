@@ -24,8 +24,10 @@ const foldDiacritics = s =>
     .replace(/ł/g, "l");
 
 // The facet-filtered sheet (facets + search + exclusions) — update()'s default branch, the
-// narrowing applied to a pasted "Pokaż id" list, and the pool "🎲 Wylosuj" samples from
-function facetMatched() {
+// narrowing applied to a pasted "Pokaż id" list, and the pool "🎲 Wylosuj" samples from.
+// `pasted`: the "Pokaż id" ids, exempt from the przyroda setting — an id asked for by name is
+// shown; the setting only keeps przyroda out of browsing and drawing.
+function facetMatched(pasted = null) {
   const excSet = new Set(idList(exc.value));
   const terms = foldDiacritics(search.value.toLowerCase()).split(/\s+/).filter(Boolean);
 
@@ -33,7 +35,7 @@ function facetMatched() {
   const andKeys = topicAnd ? new Set(["topic"]) : new Set();
   const gate = h =>
     !excSet.has(h) &&
-    (showPrzyroda || !byHash[h].topics?.includes("przyroda")) &&
+    (showPrzyroda || pasted?.has(h) || !byHash[h].topics?.includes("przyroda")) &&
     terms.every(t => byHash[h]._search.includes(t));
   const hits = new Set(Facets.matchedHashes(INDEX, selections, gate, universe, andKeys));
 
@@ -90,18 +92,20 @@ function update() {
   const incIds = idList(inc.value),
     useInc = incIds.length > 0;
 
+  // "Pokaż id": the pasted ids, in pasted order, deduped
+  const seen = new Set();
+  const pasted = incIds.filter(h => byHash[h] && !seen.has(h) && seen.add(h));
+
   // computed in both branches so the draw + default view share one query; ~7k Set ops, cheap
-  const facet = facetMatched();
+  const facet = facetMatched(useInc ? new Set(pasted) : null);
   const { excSet, terms, andKeys } = facet;
 
   let matched, countSel, countGate, countBase;
   let incDropped = 0; // pasted ids the regular filters hide (drives the ⚠ idbox warning)
   if (useInc) {
-    // "Pokaż id": the pasted ids, in pasted order, deduped — narrowed by the regular
-    // filters (facets + search + exclusions + gate) like any other view. Facet counts
-    // stay live, scoped to the pasted set, so drilling down within a worksheet works.
-    const seen = new Set();
-    const pasted = incIds.filter(h => byHash[h] && !seen.has(h) && seen.add(h));
+    // the pasted ids narrowed by the regular filters (facets + search + exclusions + gate)
+    // like any other view. Facet counts stay live, scoped to the pasted set, so drilling
+    // down within a worksheet works.
     const kept = pasted.filter(h => facet.hits.has(h));
     incDropped = pasted.length - kept.length;
     matched = kept.map(h => byHash[h]);
