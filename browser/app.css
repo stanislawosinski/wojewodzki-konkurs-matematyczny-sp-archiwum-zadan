@@ -2464,6 +2464,39 @@ select {
 .prompt {
   margin: 0.5rem 0;
 }
+
+/* tables in a question's text (value tables, data, schedules): the papers draw them ruled,
+   and without lines the browser runs a two-row x/y table into one string of numbers */
+.prompt table {
+  border-collapse: collapse;
+  margin: 0.6rem 0;
+}
+.prompt th,
+.prompt td {
+  border: 1px solid var(--border-strong);
+  padding: 0.3em 0.9em;
+  text-align: center;
+  vertical-align: middle;
+  line-height: 1.5; /* stacked fractions clear the rules */
+}
+/* a cell has the height to spare: fractions at full size, not shrunk to the text line */
+.prompt td math,
+.prompt th math {
+  math-style: normal;
+}
+.prompt th {
+  background: var(--surface-dim);
+  font-weight: 600;
+}
+@media print {
+  .prompt th,
+  .prompt td {
+    border-color: #000;
+  }
+  .prompt th {
+    background: none;
+  }
+}
 .figs {
   display: flex;
   flex-direction: column;
