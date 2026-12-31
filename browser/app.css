@@ -1519,7 +1519,7 @@ html.dark .st-dual input::-moz-range-thumb {
 }
 .settings-pop section {
   flex: 1 0 16rem;
-} /* Lista zadań + Eksperymenty; Wydruk (section+section) is wider — see below */
+} /* Eksperymenty | Lista zadań | Wydruk; Wydruk is wider — see below */
 .settings-pop::before {
   content: "";
   position: absolute;
@@ -1533,10 +1533,12 @@ html.dark .st-dual input::-moz-range-thumb {
   transform: rotate(45deg);
 }
 .settings-pop section + section {
-  flex-basis: 17.5rem;
   margin-left: 1.2rem;
   padding-left: 1.2rem;
   border-left: 1px solid var(--border);
+}
+.settings-pop .set-print {
+  flex-basis: 17.5rem;
 } /* Wydruk: wider than Lista */
 .settings-pop .optgroup {
   margin-bottom: 1.25rem;
@@ -3137,7 +3139,7 @@ body.hide-mental .mental-toggle {
   .figsize,
   .splitbtn,
   .tb-sep,
-  .settings-pop section + section {
+  .settings-pop .set-print {
     display: none;
   }
 
@@ -3361,6 +3363,16 @@ body.hide-mental .mental-toggle {
   }
   .settings-pop section {
     flex: 0 1 auto;
+  }
+
+  /* one column in the drawer: Lista zadań first, Eksperymenty under it, no column rule */
+  .settings-pop section + section {
+    margin: 0 0 1.25rem;
+    padding: 0;
+    border: none;
+  }
+  .settings-pop .set-exp {
+    order: 1;
   }
   .settings-pop::before {
     display: none;

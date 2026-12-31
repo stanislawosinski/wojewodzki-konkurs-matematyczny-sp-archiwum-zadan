@@ -155,6 +155,42 @@
             </button>
             <div class="settings-pop" id="settingsPop" hidden>
               <button type="button" id="settingsClose" aria-label="Zamknij ustawienia">×</button>
+              <section class="set-exp">
+                <h4>Eksperymenty</h4>
+                <div class="optgroup">
+                  <label><input type="checkbox" id="showAI" checked> Pokaż weryfikację AI</label>
+                  <p class="hint">
+                    ocena odpowiedzi przez AI i status klucza; wyłączenie ukrywa filtr „Weryfikacja
+                    AI”
+                  </p>
+                </div>
+                <div class="optgroup">
+                  <p class="sublabel">Rysunki wektorowe:</p>
+                  <label
+                    ><input type="radio" name="figFormat" value="vector" checked>
+                    Priorytet wektorowy (SVG)</label
+                  >
+                  <p class="hint">
+                    rysunki narysowane przez AI na podstawie oryginalnych arkuszy — mogą zawierać
+                    błędy
+                  </p>
+                  <label
+                    ><input type="radio" name="figFormat" value="bitmap">
+                    Priorytet rastrowy (PNG)</label
+                  >
+                  <p class="hint">rysunki wycięte z oryginalnych arkuszy zadań</p>
+                </div>
+                <div class="optgroup">
+                  <label
+                    ><input type="checkbox" id="showMarker" checked>
+                    Marker na ikonce karty</label
+                  >
+                  <p class="hint">
+                    znak z tytułu zestawu pod pierwiastkiem ikonki — pomaga odróżnić karty; działa,
+                    gdy tytuł zestawu jest widoczny
+                  </p>
+                </div>
+              </section>
               <section>
                 <h4>Lista zadań</h4>
                 <div class="optgroup">
@@ -194,42 +230,8 @@
                     domyślnie ukryte
                   </p>
                 </div>
-                <h4>Eksperymenty</h4>
-                <div class="optgroup">
-                  <label><input type="checkbox" id="showAI" checked> Pokaż weryfikację AI</label>
-                  <p class="hint">
-                    ocena odpowiedzi przez AI i status klucza; wyłączenie ukrywa filtr „Weryfikacja
-                    AI”
-                  </p>
-                </div>
-                <div class="optgroup">
-                  <p class="sublabel">Rysunki wektorowe:</p>
-                  <label
-                    ><input type="radio" name="figFormat" value="vector" checked>
-                    Priorytet wektorowy (SVG)</label
-                  >
-                  <p class="hint">
-                    rysunki narysowane przez AI na podstawie oryginalnych arkuszy — mogą zawierać
-                    błędy
-                  </p>
-                  <label
-                    ><input type="radio" name="figFormat" value="bitmap">
-                    Priorytet rastrowy (PNG)</label
-                  >
-                  <p class="hint">rysunki wycięte z oryginalnych arkuszy zadań</p>
-                </div>
-                <div class="optgroup">
-                  <label
-                    ><input type="checkbox" id="showMarker" checked>
-                    Marker na ikonce karty</label
-                  >
-                  <p class="hint">
-                    znak z tytułu zestawu pod pierwiastkiem ikonki — pomaga odróżnić karty; działa,
-                    gdy tytuł zestawu jest widoczny
-                  </p>
-                </div>
               </section>
-              <section>
+              <section class="set-print">
                 <h4>Wydruk</h4>
                 <div class="optgroup">
                   <p class="sublabel">Pokaż dodatkowo:</p>
